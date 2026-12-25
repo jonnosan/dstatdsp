@@ -33,6 +33,7 @@ section{display:none}section.on{display:block}
 a{color:var(--acc)}input[type=range]{accent-color:var(--acc)}canvas{background:#000;border-radius:6px;max-width:100%}
 .untested{font-size:10px;border:1px solid #c9a227;color:#c9a227;border-radius:4px;padding:0 4px;margin-left:6px;text-transform:uppercase;vertical-align:middle}
 #face svg{min-width:1200px}
+.card h3 .hear{float:right;font-size:13px;text-transform:none;letter-spacing:0;padding:2px 10px}
 </style></head><body>
 <header>
   <h1>Drum Station <span style="color:var(--acc)">1.4p1</span></h1>
@@ -925,6 +926,13 @@ const KIT = {
     ["Congas / maracas / claves", { "Low conga": { Tune: 65, Dist: 64, Pan: 63 }, "Mid conga": { Tune: 68, Dist: 67, Pan: 66 }, "High conga": { Tune: 71, Dist: 70, Pan: 69 }, Maracas: { Tune: 73, Pan: 72 }, Claves: { Tune: 75, Pan: 74 } }]],
 };
 const BUFFER = 140;
+// The note that plays each sound. Each program says which kit sits on the General MIDI notes (36 and up); the other
+// kit is on 22 to 34. Cowbell, congas, maracas and claves keep their notes. Each was checked in an emulator.
+const ON_GM = { BD: 36, SD: 38, Low: 41, Mid: 45, High: 48, Rim: 37, Clap: 39, Closed: 42, Open: 46, Crash: 49, Ride: 51 };
+const BELOW = { BD: 24, SD: 26, Low: 28, Mid: 29, High: 31, Rim: 25, Clap: 27, Closed: 30, Open: 34, Crash: 32, Ride: 33 };
+const FIXED = { Cowbell: 56, "Low conga": 64, "Mid conga": 63, "High conga": 62, Maracas: 70, Claves: 75 };
+// gm909: the program has the 909 on the General MIDI notes (bit 0 of the unit's 0x018B).
+const noteFor = (sound, kit, gm909) => FIXED[sound] ?? ((kit === 909) === !!gm909 ? ON_GM : BELOW)[sound];
 const shiftOf = mask => mask === 0xF0 ? 4 : 0;
 // The field a controller value gives, from the three measured points.
 function fieldFor(cc, value) {
@@ -1102,9 +1110,9 @@ function makeDemo(stock) {
   dsp.set(wave("sine"), WAVE_AT);
   function load(p) { ram[0x21D] = p; ram.set(programs[p], 0x100); ram[0x18B] = p % 2 ? 0 : 1; ram[0x6F] = 0 }
   load(0); ram[0x21E] = 10; ram[0x6F] = 0;
-  const GM = [36, 40, 41, 47, 50, 37, 39, 42, 46, 49, 51], LOW = [24, 26, 28, 29, 31, 25, 27, 30, 34, 32, 33];
+  const table = (kit, gm909) => Object.keys(kit === 909 ? ON_GM : { BD: 0, SD: 0, Low: 0, Mid: 0, High: 0, Rim: 0, Clap: 0, Cowbell: 0, Closed: 0, Open: 0, Crash: 0 }).map(s => noteFor(s, kit, gm909));
   // Drums 0-10 are the 909, 11-21 the 808. The program's General MIDI bit says which sits at 36 and up.
-  const DEMO_NOTES = [[...GM, ...LOW], [...LOW, ...GM]];
+  const DEMO_NOTES = [[...table(909, 1), ...table(808, 1)], [...table(909, 0), ...table(808, 0)]];
   // The display and lamps, as the unit keeps them: segment bits g f a b c d(7) e(5); lamps lit when the bit is low.
   const DIGIT = [0xBE, 0x18, 0xAD, 0x9D, 0x1B, 0x97, 0xB7, 0x1E, 0xBF, 0x9F];
   let typed = null, writeOn = false, down = false;
@@ -1132,7 +1140,7 @@ function makeDemo(stock) {
   function sound(note, velocity) {
     if (!window.AudioContext) return;
     audio ||= new AudioContext();
-    const kitName = (note >= 36) === !!(ram[0x18B] & 1) ? 909 : 808;
+    const kitName = Object.values(FIXED).includes(note) || (note >= 36) !== !!(ram[0x18B] & 1) ? 808 : 909;
     const buf = ram.slice(0x100, 0x100 + BUFFER), v = velocity / 127, now = audio.currentTime;
     const cards = KIT[kitName], get = (i, n, p, d) => { const c = cards[i][1][n]; return c && c[p] ? getControl(buf, c[p]) : d };
     const out = (pan) => { const g = audio.createGain(), p = audio.createStereoPanner(); p.pan.value = (pan - 64) / 64; g.connect(p).connect(audio.destination); return g };
@@ -1219,7 +1227,7 @@ let demo = null, access = null;
 const S = { fw: null, buffer: null, prog: 0, kitBit: 1, drum: 0, channel: 10, kit: 909, misses: 0, busy: false, held: null, heardAt: 0, seg: null, led: null, lastDrum: null, hold: false, write: false, typed: "" };
 
 // Things not yet tried on a real unit through this page. A label goes when the test has been done.
-const UNTESTED = { check: true, follow: true, knobs: false, programs: false, files: false, dumps: true, waves: true, syx: true, audition: true };
+const UNTESTED = { check: false, follow: true, knobs: false, programs: false, files: false, dumps: true, waves: false, syx: false, audition: false };
 function labels() {
   for (const [id, key] of [["check", "check"], ["k909", "knobs"], ["pgo", "programs"], ["save", "files"], ["listen", "dumps"], ["send", "waves"], ["codesend", "syx"], ["audition", "audition"], ["source", "follow"]]) {
     const el = $(id); el.parentNode.querySelectorAll(`[data-u="${id}"]`).forEach(n => n.remove());
@@ -1380,14 +1388,12 @@ function play(note) {
   if (!unit.isOpen) return say("Connect a unit, or the demo unit, first.");
   unit.note(S.channel, note, 100);
 }
-const PADS = [["Bass", 0], ["Snare", 1], ["Rim", 5], ["Clap", 6], ["Closed hat", 7], ["Open hat", 8], ["Tom", 3], ["Crash", 9]];
-// Each program says which kit sits on the General MIDI notes (36 and up); the other is on 24 to 34.
-const GM = [36, 40, 41, 47, 50, 37, 39, 42, 46, 49, 51], LOW = [24, 26, 28, 29, 31, 25, 27, 30, 34, 32, 33];
-const padNote = (drum, kit = S.kit) => ((kit === 909) === !!S.kitBit ? GM : LOW)[drum];
+const PADS = [["Bass", "BD"], ["Snare", "SD"], ["Rim", "Rim"], ["Clap", "Clap"], ["Closed hat", "Closed"], ["Open hat", "Open"], ["Tom", "Mid"], ["Crash", "Crash"]];
+const padNote = (sound, kit = S.kit) => noteFor(sound, kit, S.kitBit);
 // AUDITION on the unit plays the drum last edited there, hard. The page sends that drum's note itself.
 async function audition() {
   if (hasKeys()) return tap("audition");
-  if (!has14()) return play(padNote(0));
+  if (!has14()) return play(padNote("BD"));
   try {
     const drum = (await unit.peek(0x6F, 1))[0], bit = (await unit.peek(0x18B, 1))[0] & 1;
     const note = (await unit.program((bit ? 0x857 : 0x7A1) + drum, 1))[0];
@@ -1423,8 +1429,12 @@ function soundsView() {
   const box = $("sounds"), focus = document.activeElement && document.activeElement.getAttribute("aria-label");
   box.textContent = "";
   for (const [title, list] of KIT[S.kit]) {
-    const card = document.createElement("div"); card.className = "card"; card.innerHTML = "<h3>" + title + "</h3>";
+    const card = document.createElement("div"); card.className = "card"; card.innerHTML = "<h3>" + title + " </h3>";
     const names = Object.keys(list), now = pick[S.kit + title] || names[0];
+    // Play the sound this card is showing.
+    const hear = document.createElement("button"); hear.textContent = "▶ " + (names.length > 1 ? now : "Play"); hear.className = "hear";
+    hear.setAttribute("aria-label", "Play " + title + (names.length > 1 ? " " + now : ""));
+    hear.onclick = () => play(padNote(now)); card.firstChild.append(hear);
     if (names.length > 1) {
       const r = document.createElement("div"); r.className = "row";
       for (const n of names) { const b = document.createElement("button"); b.textContent = n; if (n === now) b.className = "on"; b.onclick = () => { pick[S.kit + title] = n; soundsView() }; r.append(b) }
@@ -1438,7 +1448,7 @@ function soundsView() {
   $("k808").classList.toggle("on", S.kit === 808); $("k909").classList.toggle("on", S.kit === 909);
   $("source").textContent = S.buffer ? "These are the settings in the unit now." : "Connect a unit on firmware 1.4, or the demo unit, to see real settings.";
   const pads = $("pads"); pads.textContent = "";
-  for (const [n, drum] of PADS) { const note = padNote(drum), b = document.createElement("button"); b.textContent = n; b.title = "note " + note; b.onclick = () => play(note); pads.append(b) }
+  for (const [n, sound] of PADS) { const note = padNote(sound), b = document.createElement("button"); b.textContent = n; b.title = "note " + note; b.onclick = () => play(note); pads.append(b) }
 }
 const setKit = k => { if (hasKeys()) return tap(String(k)); S.kit = k; soundsView(); paint(); say(`Showing the ${k} controls. Which kit a drum plays from depends on its note.`) };
 $("k808").onclick = () => setKit(808); $("k909").onclick = () => setKit(909);
@@ -1523,7 +1533,9 @@ function tap(id) {
     try {
       if (key) { await unit.key(key, S.hold, S.write); await sleep(150) } else { await unit.key(null, true, S.write); await sleep(150) }
       await unit.key(null, S.hold, S.write); await sleep(60);
-      say(key ? id + " pressed." : "AUDITION pressed."); S.heardAt = 0; await poll();
+      S.heardAt = 0; await poll();
+      const enabled = S.led !== null && !(S.led & 2) && ["+", "−", "808", "909"].includes(id);
+      say((key ? id + " pressed." : "AUDITION pressed.") + (enabled ? " The unit’s Write is on Enable, where + − 808 909 are for saving, not choosing." : ""));
     } catch (e) { say(e.message); await letGo() }
   });
   return pressing;
@@ -1668,7 +1680,7 @@ async function sendTables(tables, said) {
   finally { S.busy = false }
 }
 $("send").onclick = () => sendTables([[WAVE_AT, wave(shape, +$("drive").value)]], t => $("wsaid").textContent = t);
-$("hit").onclick = () => play(padNote(0, 909));
+$("hit").onclick = () => play(padNote("BD", 909));
 const tableSyx = (at, words) => { const out = []; for (let k = 0; k < words.length; k += 64) { const a = 0x4000 + at + k; out.push(...HEAD, 0x67, ...nib([a >> 8, a & 255, ...words.slice(k, k + 64).flatMap(w => [w >> 8, w & 255])]), 0xF7) } return Uint8Array.from(out) };
 $("export").onclick = () => download(`kick-${shape}.syx`, tableSyx(WAVE_AT, wave(shape, +$("drive").value)));
 $("code").onchange = async () => {
