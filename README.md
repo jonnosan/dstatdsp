@@ -17,7 +17,7 @@ DSP memory write) over the end of the built-in demo song. `patch/build.py` is it
 
 | Command | Data | Does | Reply data |
 |---|---|---|---|
-| `60` | none | ping | version, patch level (`0E 01` = 1.4p1) |
+| `60` | none | ping | version, patch level (`0E 02` = 1.4p2) |
 | `61` | address, count (0 = 256) | read data memory | address, bytes |
 | `62` | address, bytes | write data memory | address after the last byte |
 | `63` | address | call a routine | address |
@@ -33,3 +33,16 @@ Addresses are two bytes, high first. Wait for each reply before sending the next
 
 See the page's Help tab. Not made or endorsed by Novation. Drum Station is Novation's name; TR-808 and TR-909 are
 Roland's.
+
+## Notes for a sound chip program (1.4p2)
+
+Each message on the unit’s channel is also written to one word of the sound chip’s data memory. A program writes `FFFF`
+when it has taken one.
+
+| Word | Message | Value |
+|---|---|---|
+| `3DE0` | note on and off, every note number | note × 256 + velocity (0 = off) |
+| `3DE1` | controller | number × 256 + value |
+| `3DE2` | pitch bend | high 7 bits × 256 + low 7 bits (`4000` = centre) |
+
+The unit’s AUDITION key arrives as a note too.

@@ -10,7 +10,7 @@ CUT = 0x7D9D       # an event boundary before bar 35 of the demo: the loop mark 
 ORG = CUT + 1      # monitor code and table
 END = 0x8000
 VERSION = 14       # firmware 1.4: what ping answers, and what AUDITION held at power-on shows (13 on 1.3)
-PATCH = 1          # later builds are 1.4p1, 1.4p2...: still 1.4 (the display, VERSION), ping tells them apart
+PATCH = 2          # later builds are 1.4p1, 1.4p2...: still 1.4 (the display, VERSION), ping tells them apart
 
 # The two program images this patches, by SHA-256. 1.2 is first given 1.3's changes, so both make the same 1.4.
 STOCK = {
@@ -30,6 +30,13 @@ STOCK_01 = 0x592A  # stock: the third header pair began 01; look at the command
 IGNORE = 0x5955    # stock: ignore the rest of this message
 DSP_ADDR = 0x0E00  # stock: IDMA address from (A8):(A7)
 DSP_DATA = 0x0E13  # stock: IDMA data word from (A8):(A7)
+
+# Since 1.4p2 the notes, controllers and pitch bend on our channel are also left in three words of the sound chip, for
+# a program of our own to read. Stock sound code never uses them. A program writes FFFF when it has taken one (no
+# message makes that word). Note: note * 256 + velocity (0 = note off). Controller: number * 256 + value.
+# Bend: high 7 bits * 256 + low 7 bits (4000 = centre).
+# AUDITION's note arrives too, and so does the demo's traffic when its channel is ours.
+NOTE_BOX, CC_BOX, BEND_BOX = 0x3DE0, 0x3DE1, 0x3DE2
 
 # Direct-page bytes that the disassembly never names and the emulator never saw touched
 LO, HI, S1, S2, SAVED = 0x72, 0x73, 0x74, 0x75, 0x76
@@ -357,6 +364,37 @@ def monitor():
     a.label("write_done")
     a.ret()
 
+    # The three mailboxes. In all of them (8A),(8B) are the message's two data bytes.
+    a.label("note")                    # before the note is looked up; every note passes, those with no drum too
+    a.seti(0xA7, NOTE_BOX & 0xFF)
+    a.call("box")
+    a.mov(0xA8, 0x8A)
+    a.mov(0xA7, 0x8B)
+    a.call(DSP_DATA)
+    a.yp(0x018B)                       # what the hook replaced
+    a.ret()
+    a.label("cc")                      # before the controller is acted on
+    a.seti(0xA7, CC_BOX & 0xFF)
+    a.call("box")
+    a.mov(0xA8, 0x8A)
+    a.mov(0xA7, 0x8B)
+    a.call(DSP_DATA)
+    a.emit(0x3D, 0x8A)                 # asl (8A) and movl (70),0593: what the hook replaced
+    a.emit(0x5F, 0x93, 0x70, 0x05)
+    a.br(0x303B)
+    a.label("bend")                    # the status stock does nothing with: (86) holds its high nibble
+    a.bne(0x86, 0xE0, "not_bend")
+    a.seti(0xA7, BEND_BOX & 0xFF)
+    a.call("box")
+    a.mov(0xA8, 0x8B)
+    a.mov(0xA7, 0x8A)
+    a.call(DSP_DATA)
+    a.label("not_bend")
+    a.br(0x2F73)
+    a.label("box")                     # point the sound chip at a mailbox
+    a.seti(0xA8, (0x4000 | NOTE_BOX) >> 8)
+    a.br(DSP_ADDR)
+
     a.label("table")
     a.emit(0xF0, 0x00, 0x20, 0x29, 0x02, ID)
     return a
@@ -387,6 +425,9 @@ def patch(stock):
     def hook(at, op, label, old, pad=b""):
         swap(at, old, bytes([op]) + labels[label].to_bytes(2, "big") + pad)
 
+    hook(0x3051, 0xF7, "note", bytes([0x33, 0x8B, 0x01]))
+    hook(0x3035, 0xF6, "cc", bytes([0x3D, 0x8A, 0x5F]))    # the three bytes after are stepped over
+    hook(0x2FEF, 0xF6, "bend", bytes([0xF6, 0x2F, 0x73]))
     hook(0x2FAE, 0xF7, "pair", bytes([0xF7, 0x59, 0x41]))
     hook(0x2FB7, 0xF7, "eox", bytes([0xF7, 0x59, 0x7D]))
     hook(0x32AA, 0xF7, "status", bytes([0x56, 0x86, 0x77]))
