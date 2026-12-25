@@ -801,6 +801,7 @@ Knobs show what this page last sent or heard, not what the program holds, until 
 
 <div class="card"><h3>5. Check over MIDI</h3>
 <p>This only reads: it asks the unit which firmware it has, then reads the whole chip back and checks it against the tested 1.4 image. About 70 seconds. It needs Chrome or Edge.</p>
+<p>While it reads, the unit’s display may flicker, with one digit solid and then the other. That is normal: it is busy sending.</p>
 <p><button id="midiOn">Connect MIDI</button></p>
 <p class="row" id="ports" hidden><label>Out to the unit <select id="mout"></select></label><label>In from the unit <select id="min"></select></label>
 <button id="check">Check the unit</button></p>
