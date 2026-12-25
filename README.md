@@ -45,4 +45,4 @@ when it has taken one.
 | `3DE1` | controller | number × 256 + value |
 | `3DE2` | pitch bend | high 7 bits × 256 + low 7 bits (`4000` = centre) |
 
-The unit’s AUDITION key arrives as a note too.
+The unit’s AUDITION key arrives as a note too, and turning a knob arrives in `3DE1` as the controller it sends.

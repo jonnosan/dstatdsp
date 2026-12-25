@@ -391,6 +391,13 @@ def monitor():
     a.call(DSP_DATA)
     a.label("not_bend")
     a.br(0x2F73)
+    a.label("knob")                    # a knob turned on the unit: the controller it sends out, (A1),(A2), goes in too
+    a.seti(0xA7, CC_BOX & 0xFF)
+    a.call("box")
+    a.mov(0xA8, 0xA1)
+    a.mov(0xA7, 0xA2)
+    a.call(DSP_DATA)
+    a.br(0x3349)                       # stock: send the message
     a.label("box")                     # point the sound chip at a mailbox
     a.seti(0xA8, (0x4000 | NOTE_BOX) >> 8)
     a.br(DSP_ADDR)
@@ -427,6 +434,7 @@ def patch(stock):
 
     hook(0x3051, 0xF7, "note", bytes([0x33, 0x8B, 0x01]))
     hook(0x3035, 0xF6, "cc", bytes([0x3D, 0x8A, 0x5F]))    # the three bytes after are stepped over
+    hook(0x54B8, 0xF7, "knob", bytes([0xF7, 0x33, 0x49]))
     hook(0x2FEF, 0xF6, "bend", bytes([0xF6, 0x2F, 0x73]))
     hook(0x2FAE, 0xF7, "pair", bytes([0xF7, 0x59, 0x41]))
     hook(0x2FB7, 0xF7, "eox", bytes([0xF7, 0x59, 0x7D]))
