@@ -908,7 +908,7 @@ Changes are to the sound being played; to keep them, store the program with WRIT
 <section data-name="Help">
 <div class="card"><h2>Start</h2><table>
 <tr><th>No unit</th><td>Press “Demo unit”. Everything can be tried except checking a real chip. Its sounds are rough imitations, and it does not run sound chip programs of your own.</td></tr>
-<tr><th>With your unit</th><td>Chrome or Edge (Firefox untested). Interface OUT to the unit’s IN, unit’s OUT to interface IN. Press “Your unit…”, allow MIDI, choose both ports.</td></tr>
+<tr><th>With your unit</th><td>Chrome or Edge (Firefox untested). Interface OUT to the unit’s IN, unit’s OUT to interface IN. Press “Your unit…”, allow MIDI, choose both ports. Next time it uses the same two if they are there.</td></tr>
 <tr><th>First three things</th><td>Play a drum. Change the program. Turn a knob on the unit and watch the panel.</td></tr></table></div>
 <div class="card"><h2>Controls</h2><p>Drag a knob up or down, by mouse or touch; arrow keys when it has focus. Click a switch to move it on. Tab moves between the controls, Enter presses one. A dimmed control says why when you touch it. Keys Z to comma play drums. Audition plays the drum whose knob you turned last, here or on the unit. With 1.4p2 the panel’s keys press the unit’s keys; shift-click AUDITION to hold it down, then press 0 for the auto trigger (shift-click again to let go). The Write switch here can set Enable, never override the unit’s own switch to Protect.</p></div>
 <div class="card"><h2>What differs from stock</h2><p>Notes, controllers, pitch bend and knob turns also reach the sound chip, for a sound chip program of your own to play. 1.4p2 adds a way for the page to read and write the unit’s memory, press its keys and load sound data, over SysEx a stock unit ignores. The demo song is shorter. Everything else is the same.</p></div>
@@ -927,7 +927,7 @@ Changes are to the sound being played; to keep them, store the program with WRIT
 <p>The speech mode looks words up in the <a href="https://github.com/cmusphinx/cmudict">CMU Pronouncing Dictionary</a>, copyright © 1993–2015 Carnegie Mellon University (BSD-2-Clause, <a href="https://github.com/cmusphinx/cmudict/blob/master/LICENSE">licence</a>: provided “as is”, without warranty of any kind).</p>
 <p>This page and its patch are MIT licensed. No Novation firmware image is included.</p>
 <p class="dim">Not made or endorsed by Novation. Drum Station is Novation’s name; TR-808 and TR-909 are Roland’s.</p></div>
-<div class="card"><h2>Privacy</h2><p>The page sends nothing anywhere. Files you choose stay in your browser. It keeps nothing after you close it.</p></div>
+<div class="card"><h2>Privacy</h2><p>The page sends nothing anywhere. Files you choose stay in your browser. The only thing it keeps after you close it is which two MIDI ports you used last, in this browser; clearing the site’s data removes that.</p></div>
 </section>
 </main>
 <script>
@@ -1548,6 +1548,18 @@ function fill() {
     box.value = map.has(was) ? was : "";
   }
 }
+// The two ports used last, kept in this browser. The same port again, or the only one of that name; otherwise none.
+const PORTS = "drumstation-ports";
+function lastPorts() {
+  let was = null;
+  try { was = JSON.parse(localStorage.getItem(PORTS)) } catch {}
+  const find = (map, p) => { if (!p) return ""; const same = [...map.values()].filter(q => q.name === p.name); return (same.find(q => q.id === p.id) || (same.length === 1 ? same[0] : { id: "" })).id };
+  const out = find(access.outputs, was && was.out), inp = find(access.inputs, was && was.inp);
+  if (out && inp) { $("mout").value = out; $("min").value = inp }
+}
+function keepPorts(out, inp) {
+  try { localStorage.setItem(PORTS, JSON.stringify({ out: { id: out.id, name: out.name }, inp: { id: inp.id, name: inp.name } })) } catch {}
+}
 async function yourUnit() {
   if (locked()) return;
   if (!navigator.requestMIDIAccess) return say("This browser has no MIDI. Use Chrome or Edge. The demo unit works here.");
@@ -1555,6 +1567,7 @@ async function yourUnit() {
   if (unit.demo) { partWith(); unit.close(); demo = null; S.fw = null }
   access.onstatechange = fill; fill(); $("ports").hidden = false; showStatus();
   if (!access.outputs.size || !access.inputs.size) return say("No MIDI ports found. Plug in your MIDI interface: its ports then appear in the two lists at the top.");
+  if (!$("mout").value && !$("min").value) lastPorts();
   say("Choose the port to the unit (Out) and from it (In).");
   if ($("mout").value && $("min").value) await $("mout").onchange();
 }
@@ -1566,6 +1579,7 @@ $("mout").onchange = $("min").onchange = async () => {
   if (!out || !inp) return;
   partWith();
   try { await unit.open(inp, out, false) } catch (e) { return say("Could not open the port: " + e.message + ". Is another program using it?") }
+  keepPorts(out, inp);
   await hello();
 };
 

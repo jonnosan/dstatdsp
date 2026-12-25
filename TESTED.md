@@ -25,5 +25,6 @@ firmware in an emulator; "demo" is the page's pretend unit.
 | SH-101 program: loads and plays | unit, by ear | works |
 | `note.asm`, the first program in `dsp/` | unit, recorded | in tune, five notes from 110 to 880 Hz |
 | Dense MIDI with programs loaded | emulator | no note lost or stuck |
+| Using the same MIDI ports as last time | demo | works |
 | Edge on Windows | unit, automated | works |
 | Firefox, Safari, a real phone, macOS | not tried | Safari has no Web MIDI: demo unit only |
