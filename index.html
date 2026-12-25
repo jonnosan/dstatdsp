@@ -759,7 +759,7 @@ a{color:var(--acc)}input[type=range]{accent-color:var(--acc)}canvas{background:#
 </div>
 <p class="dim" id="source">Connect a unit, or the demo unit, to see real settings.</p>
 <div class="grid" id="sounds"></div>
-<p class="dim">Drag a knob up or down, or use the arrow keys. Positions are shown as on a clock face. Level has no MIDI control: set it on the unit.
+<p class="dim">Drag a knob up or down, or use the arrow keys. Positions are shown as on a clock face. Level has no CC on this unit: the page sets it through firmware 1.4, so a sequencer can’t.
 Changes are to the sound being played; to keep them, store the program with WRITE on the unit.</p>
 <div class="card"><h3>Play</h3><div class="row" id="pads"></div><p class="dim">Keys Z X C V B N M , play the first eight.</p></div>
 </section>
@@ -770,7 +770,7 @@ Changes are to the sound being played; to keep them, store the program with WRIT
 <div class="row"><select id="plist" aria-label="Program"></select><button id="pgo">Select on the unit</button></div></div>
 <div class="card"><h3>The sound now playing, as a file</h3>
 <div class="row"><button id="save">Save to a file</button><label>Put a file back <input type="file" id="load" accept=".json"></label></div>
-<p class="dim">Putting back sends each control’s value. Level has no MIDI control, so it stays as it is. Store it on the unit with WRITE if you want to keep it.</p>
+<p class="dim">Putting back sends each control’s value (levels only on firmware 1.4). Whether velocity moves a drum’s level stays as it is on the unit. Store it on the unit with WRITE if you want to keep it.</p>
 <p id="filesaid" role="status"></p></div>
 <div class="card"><h3>The unit’s own dumps</h3>
 <div class="row"><button id="listen">Listen for a dump</button><button id="keep" disabled>Save what arrived</button><label>Send a dump file <input type="file" id="syx" accept=".syx"></label></div>
@@ -913,7 +913,7 @@ Changes are to the sound being played; to keep them, store the program with WRIT
 <div class="card"><h2>Controls</h2><p>Drag a knob up or down, by mouse or touch; arrow keys when it has focus. Click a switch to move it on. Tab moves between the controls, Enter presses one. A dimmed control says why when you touch it. Keys Z to comma play drums. Audition plays the drum whose knob you turned last, here or on the unit. With 1.4p2 the panel’s keys press the unit’s keys; shift-click AUDITION to hold it down, then press 0 for the auto trigger (shift-click again to let go). The Write switch here can set Enable, never override the unit’s own switch to Protect.</p></div>
 <div class="card"><h2>What differs from stock</h2><p>Notes, controllers, pitch bend and knob turns also reach the sound chip, for a sound chip program of your own to play. 1.4p2 adds a way for the page to read and write the unit’s memory, press its keys and load sound data, over SysEx a stock unit ignores. The demo song is shorter. Everything else is the same.</p></div>
 <div class="card"><h2>Firmware</h2><p>Install, check, go back: the <a href="#Firmware" data-go="Firmware">Firmware</a> tab. The build in your unit is shown at the top of the page. Page version: <span id="pagever"></span>.</p></div>
-<div class="card"><h2>Limits</h2><ul><li>Level knobs have no MIDI control.</li><li>The unit’s own Write switch wins: the page can turn Write on, but can’t protect a unit set to Enable.</li>
+<div class="card"><h2>Limits</h2><ul><li>Levels have no CC: the page can set them, a sequencer can’t.</li><li>The unit’s own Write switch wins: the page can turn Write on, but can’t protect a unit set to Enable.</li>
 <li>Knobs on the unit send their movements; the page also re-reads the unit every second or two, so a change can take a moment.</li>
 <li>Loaded sound data and sound chip programs, the 606 kit and speech included, are lost at power-off: the unit has no room to store them.</li></ul></div>
 <div class="card"><h2>Nothing happens?</h2><table>
@@ -1037,6 +1037,17 @@ const KIT = {
     ["Cymbal", { Crash: { Tone: 61, Decay: 62, Pan: 60 } }],
     ["Congas / maracas / claves", { "Low conga": { Tune: 65, Dist: 64, Pan: 63 }, "Mid conga": { Tune: 68, Dist: 67, Pan: 66 }, "High conga": { Tune: 71, Dist: 70, Pan: 69 }, Maracas: { Tune: 73, Pan: 72 }, Claves: { Tune: 75, Pan: 74 } }]],
 };
+// Level has no controller. It is a byte of the edit buffer like the others (0 silent, 127 full; bit 7 is a flag, velocity moves the level; found in an emulator for
+// all 27 drums), so on firmware 1.4 the page writes it there. In the tables it has a number of its own, 1000 + the place.
+const LEVEL = 1000, LEVELS = {
+  909: { BD: 0x01, Rim: 0x07, SD: 0x0B, Clap: 0x11, Low: 0x15, Mid: 0x1A, Closed: 0x1F, High: 0x24, Crash: 0x29, Ride: 0x2E, Open: 0x33 },
+  808: { BD: 0x38, Rim: 0x3E, Clap: 0x42, SD: 0x46, Closed: 0x4C, Low: 0x51, Open: 0x56, Mid: 0x5B, Crash: 0x5F, High: 0x65,
+    Cowbell: 0x6A, "High conga": 0x6E, "Mid conga": 0x72, "Low conga": 0x76, Maracas: 0x7A, Claves: 0x7E },
+};
+for (const kit of [909, 808]) for (const [, list] of KIT[kit]) for (const sound of Object.keys(list)) {
+  const place = LEVELS[kit][sound];
+  list[sound] = { Level: LEVEL + place, ...list[sound] }; CCMAP[LEVEL + place] = [place, 127, 0, 64, 127];
+}
 const BUFFER = 140;
 // The note that plays each sound. Each program says which kit sits on the General MIDI notes (36 and up); the other
 // kit is on 22 to 34. Cowbell, congas, maracas and claves keep their notes. Each was checked in an emulator.
@@ -1071,6 +1082,7 @@ function getControl(buffer, cc) {
 function words(name, v) {
   if (name === "Pan") return v === 64 ? "centre" : (v < 64 ? "L " : "R ") + Math.round(Math.abs(v - 64) / .63);
   if (name === "Dist") { const d = Math.round(v * 15 / 127); return d ? "" + d : "off" }
+  if (name === "Level") return v ? (v / 12.7).toFixed(1) + " of 10" : "silent";
   if (name === "Front cut") { const ms = Math.round(v * 99 / 127); return ms ? ms + " ms" : "off" }
   const h = (7 + v / 127 * 10) % 12, m = Math.round(h * 2) / 2, w = Math.floor(m) || 12;
   return w + (m % 1 ? ":30" : " o’clock");
@@ -1186,6 +1198,20 @@ class Unit {
   keysUp() { if (this.out && this.patch >= 1) this.send([...HEAD, 0x66, ...nib([0, 0, 0]), 0xF7]) }
   read(cmd, at, n, group) { return this.ask(cmd, [at >> 8, at & 255, n & 255], { group, fits: d => d.length === (n || 256) + 2 && d[0] * 256 + d[1] === at }).then(d => d.slice(2)) }
   peek(at, n, group) { return this.read(0x61, at, n, group) }
+  // A drum's level in the edit buffer: the sound being played, not what is stored. Bit 7 of that byte is not level: it says
+  // that velocity moves the level, so the unit's own is kept. `still` says whether the sound it was meant for is still
+  // the one there. Tried twice: writing the same byte again does no harm. -> false if it was no longer wanted.
+  setLevel(place, value, still) {
+    const out = this.out, wanted = () => this.out === out && still();
+    const once = async () => {
+      if (!wanted()) return false;
+      const d = await this.exchange(0x61, [1, place, 1], { group: "level", fits: d => d.length === 3 && d[0] === 1 && d[1] === place });
+      if (!wanted()) return false;
+      await this.exchange(0x62, [1, place, (d[2] & 0x80) | (value & 0x7F)], { fits: d => d.length === 2 && d[0] === 1 && d[1] === place + 1 });
+      return true;
+    };
+    return this.queued(() => once().catch(e => { if (!wanted()) throw e; return once() }));
+  }
   program(at, n, group) { return this.read(0x64, at, n, group) }
   // The unit's stored programs and settings: the 2048 bytes at B000 that "SAVE, all programs" sends.
   async readStore(told = () => {}) {
@@ -1286,8 +1312,9 @@ function makeDemo(stock) {
     const b = new Uint8Array(BUFFER);
     for (const [name, cc] of allCc) {
       const swing = ((p * 37 + cc * 11) % 41) - 20;
-      setControl(b, cc, name === "Dist" ? (p % 5 === 4 ? 60 : 0) : name === "Front cut" ? 0 : Math.max(0, Math.min(127, 64 + (p ? swing : 0))));
+      setControl(b, cc, name === "Level" ? 100 + (p ? swing : 0) : name === "Dist" ? (p % 5 === 4 ? 60 : 0) : name === "Front cut" ? 0 : Math.max(0, Math.min(127, 64 + (p ? swing : 0))));
     }
+    for (const kit of Object.values(LEVELS)) for (const place of Object.values(kit)) b[place] |= 0x80;      // velocity moves the level
     programs.push(b);
   }
   const pm = new Uint32Array(0x4000), voice = { 14: 32, 16: 64 };
@@ -1328,7 +1355,8 @@ function makeDemo(stock) {
     if (!window.AudioContext) return;
     audio ||= new AudioContext();
     const kitName = Object.values(FIXED).includes(note) || (note >= 36) !== !!(ram[0x18B] & 1) ? 808 : 909;
-    const buf = ram.slice(0x100, 0x100 + BUFFER), v = velocity / 127, now = audio.currentTime;
+    const buf = ram.slice(0x100, 0x100 + BUFFER), hit = Object.keys(LEVELS[kitName]).find(s => noteFor(s, kitName, ram[0x18B] & 1) === note);
+    const level = hit && demo.kind !== "speech" ? buf[LEVELS[kitName][hit]] : 0xE4, v = (level & 0x80 ? velocity / 127 : 1) * (level & 0x7F) / 100, now = audio.currentTime;
     const cards = KIT[kitName], get = (i, n, p, d) => { const c = cards[i][1][n]; return c && c[p] ? getControl(buf, c[p]) : d };
     const out = (pan) => { const g = audio.createGain(), p = audio.createStereoPanner(); p.pan.value = (pan - 64) / 64; g.connect(p).connect(audio.destination); return g };
     const decay = (g, level, t) => { g.gain.setValueAtTime(level * v, now); g.gain.exponentialRampToValueAtTime(0.001, now + t) };
@@ -1665,10 +1693,11 @@ async function pump() {
   try {
     while (waiting.size && unit.isOpen) {
       const [cc, value] = waiting.entries().next().value; waiting.delete(cc);
-      unit.cc(S.channel, cc, value);
+      if (cc < LEVEL) unit.cc(S.channel, cc, value);
+      else if (has14()) { const prog = S.prog; await unit.setLevel(cc - LEVEL, value, () => S.prog === prog) }
       await sleep(35);
     }
-  } catch (e) { say("The MIDI port failed: " + e.message); S.failed = true }
+  } catch (e) { say("Not sent: " + e.message); S.failed = true }
   finally { waiting.clear(); pumping = false }
 }
 // While a transfer runs, nothing else is started.
@@ -1677,6 +1706,7 @@ function program(n) {
   if (locked()) return;
   n = (n + 40) % 40; S.typed = ""; S.seg = null;
   if (!unit.isOpen) return say("Connect a unit, or the demo unit, first.");
+  waiting.clear();                          // what was meant for the old program
   S.prog = n; unit.programChange(S.channel, n); paint(); say(programName() + " chosen."); S.heardAt = 0; pollSoon();
 }
 const programName = () => (S.prog < 25 ? "Factory" : "User") + " program " + String(S.prog).padStart(2, "0");
@@ -1721,7 +1751,7 @@ function knob(name, cc, sound) {
   const value = () => cc && S.buffer ? getControl(S.buffer, cc) : 64;
   const draw = () => {
     const v = value(); dial.style.setProperty("--a", (v / 127 * 300 - 150) + "deg");
-    shown.textContent = cc ? (S.buffer ? words(name, v) : "–") : "on unit"; num.textContent = cc ? "CC " + cc : "no CC";
+    shown.textContent = cc ? (S.buffer ? words(name, v) : "–") : "on unit"; num.textContent = cc < LEVEL ? "CC " + cc : "no CC";
     if (cc) { el.setAttribute("aria-valuemin", 0); el.setAttribute("aria-valuemax", 127); el.setAttribute("aria-valuenow", v); el.setAttribute("aria-valuetext", shown.textContent) }
   };
   draw();
@@ -1752,7 +1782,7 @@ function soundsView() {
       for (const n of names) { const b = document.createElement("button"); b.textContent = n; b.setAttribute("aria-label", "Show " + title + " " + n); b.setAttribute("aria-pressed", n === now); if (n === now) b.className = "on"; b.onclick = () => { pick[S.kit + title] = n; soundsView() }; r.append(b) }
       card.append(r);
     }
-    const ks = document.createElement("div"); ks.className = "knobs"; ks.append(knob("Level", 0, now));
+    const ks = document.createElement("div"); ks.className = "knobs"; 
     for (const [n, cc] of Object.entries(list[now])) ks.append(knob(n, cc, title + " " + now));
     card.append(ks); box.append(card);
   }
@@ -1818,9 +1848,9 @@ function paint() {
 }
 function told(key) {
   const [where, param, cc] = control(key);
-  if (!cc) return say(where + " " + param + (param === "Level" ? ": no MIDI control, set it on the unit." : ": not on the " + S.kit + " kit."));
+  if (!cc) return say(where + " " + param + ": not on the " + S.kit + " kit.");
   if (cc === 7) return say("Volume · CC 7 · the page can’t read it from the unit.");
-  say(`${where} · ${param} · ${S.buffer ? words(param, faceValue(cc)) : "not read"} · CC ${cc}`);
+  say(`${where} · ${param} · ${S.buffer ? words(param, faceValue(cc)) : "not read"} · ${cc < LEVEL ? "CC " + cc : "no CC: written by firmware 1.4"}`);
 }
 for (const k of face.querySelectorAll("[data-k]")) k.onpointerdown = e => {
   const key = k.dataset.k, [, , cc] = control(key); told(key); if (locked() || !cc || !unit.isOpen || (cc !== 7 && !S.buffer)) return;
@@ -1940,7 +1970,7 @@ $("load").onchange = async () => {
   if (data.what !== "Drum Station sound" || !Array.isArray(data.buffer) || data.buffer.length !== BUFFER || data.buffer.some(b => !Number.isInteger(b) || b < 0 || b > 255)) return said("Not used: not a sound file.");
   if (!unit.isOpen) return said("Connect a unit, or the demo unit, first.");
   if (locked()) return;
-  const buffer = Uint8Array.from(data.buffer), ccs = Object.keys(CCMAP).map(Number);
+  const buffer = Uint8Array.from(data.buffer), ccs = Object.keys(CCMAP).map(Number).filter(cc => cc < LEVEL || has14());
   S.busy = true; S.failed = false;
   for (const [i, cc] of ccs.entries()) {
     if (!unit.isOpen || S.failed) break;
@@ -1949,7 +1979,7 @@ $("load").onchange = async () => {
   while (pumping) await sleep(36);
   S.busy = false;
   if (!unit.isOpen || S.failed) return said("Stopped part way: the unit has some of the file’s settings. Connect and send it again.");
-  said("Sent. Level knobs are as they were."); S.heardAt = 0; soundsView(); paint(); pollSoon();
+  said(has14() ? "Sent." : "Sent, but not the levels: they need firmware 1.4."); S.heardAt = 0; soundsView(); paint(); pollSoon();
 };
 let listening = false, dumps = [];
 const SINGLE = 288, ALL = 4104;

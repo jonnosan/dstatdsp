@@ -10,7 +10,7 @@ It shows the unit's own knobs, display and lamps, and is re-read every second or
 keys; click a switch or key, or press Enter on it. Shift-click AUDITION to hold it. The Write switch here can turn Write on, but not off if the
 unit's own switch is on Enable.
 
-Level knobs have no MIDI control: set those on the unit.
+Level has no CC, so a sequencer can't move it. The page sets it through firmware 1.4.
 
 ## Tabs
 

@@ -10,7 +10,8 @@ firmware in an emulator; "demo" is the page's pretend unit.
 | A 27C256, or any chip type but the 27C512 | not tried | |
 | Putting the original chip back | **not tried** | |
 | Stock sounds after the change | emulator | the same, starting 1 to 4 samples later |
-| Every control the page has: set, read back | unit | 94 of 94, at three values each |
+| Every control the page has: set, read back | unit | 121 of 121, at three values each |
+| Level of each drum, by the sound | unit | silent at 0, full at 127 on all 27; velocity goes on working as the program has it |
 | Panel keys, kit buttons, Write switch from the page | unit | work |
 | Page's panel following a knob turned on the unit | unit, by eye | works |
 | Saving a sound to a file and putting it back | unit | works |
