@@ -1,0 +1,1017 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drum Station 1.4: firmware and web panel (preview)</title>
+<style>
+:root{--bg:#14161a;--card:#1d2026;--line:#333844;--text:#e8e6e1;--dim:#8b909b;--acc:#ff8a2a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif}
+header,nav,main,footer{max-width:1100px;margin:0 auto;padding:8px 12px}
+header{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+h1{font-size:19px;margin:0}h2{font-size:16px;margin:4px 0 8px}h3{font-size:13px;margin:0 0 6px;color:var(--acc);text-transform:uppercase;letter-spacing:.06em}
+button,select{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 11px;font:inherit;cursor:pointer}
+button.on{border-color:var(--acc);color:var(--acc)}button:disabled{opacity:.45;cursor:default}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.grid .card{margin:0}
+.lcd{font:700 38px/1 monospace;color:var(--acc);background:#000;border-radius:6px;padding:6px 10px;display:inline-block}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.knobs{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.k{width:64px;text-align:center;font-size:12px;cursor:ns-resize;user-select:none;touch-action:none}
+.k i{display:block;width:46px;height:46px;border-radius:50%;margin:0 auto 4px;border:2px solid var(--line);position:relative;background:#111}
+.k i::after{content:"";position:absolute;left:20px;top:3px;width:2px;height:18px;background:var(--acc);transform-origin:1px 18px;transform:rotate(var(--a,0deg))}
+.k small{display:block;color:var(--dim)}.k.off{opacity:.4;cursor:default}
+.tag{font-size:11px;border:1px solid var(--dim);color:var(--dim);border-radius:4px;padding:1px 5px;text-transform:uppercase}
+.dim{color:var(--dim);font-size:13px}
+ul,ol{padding-left:22px}li{margin:3px 0}code{font-size:13px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+#face{overflow-x:auto;padding:0 12px}#face svg{display:block;width:100%;min-width:1500px}
+#face [data-k],#face [data-s],#face [data-b]{cursor:pointer}#face [data-k]{cursor:ns-resize;touch-action:none}
+#face [data-k].off{opacity:.45;cursor:default}#readout{max-width:1100px;margin:0 auto;padding:6px 12px;font-size:17px;min-height:38px}
+.log{font:12px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+section{display:none}section.on{display:block}
+</style></head><body>
+<header>
+  <h1>Drum Station <span style="color:var(--acc)">1.4</span> <span class="tag">preview: only the Firmware tab is real</span></h1>
+  <div class="dim">The panel and the other tabs are a mock-up: they send nothing.</div>
+</header>
+<nav id="nav"></nav>
+<div id="face"><!--PANEL--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4400 440" font-family="Helvetica,Arial,sans-serif">
+<rect x="0" y="0" width="4400" height="440" rx="0" fill="#141418" />
+<rect x="25" y="35" width="90" height="60" rx="30" fill="#e9e6e0" />
+<rect x="25" y="345" width="90" height="60" rx="30" fill="#e9e6e0" />
+<rect x="4275" y="35" width="90" height="60" rx="30" fill="#e9e6e0" />
+<rect x="4275" y="345" width="90" height="60" rx="30" fill="#e9e6e0" />
+<rect x="175" y="20" width="1405" height="46" rx="0" fill="#e8721c" />
+<text x="877.5" y="53" font-size="27" fill="#f2f2ee" text-anchor="middle" font-weight="700" ></text>
+<text x="420" y="58" font-size="50" fill="#f2f2ee" text-anchor="middle" font-weight="900" >novation</text>
+<text x="960" y="58" font-size="46" fill="#141418" text-anchor="middle" font-weight="300" letter-spacing="5">DRUM STATION</text>
+<circle cx="300.4" cy="206.5" r="3" fill="#f2f2ee" />
+<circle cx="278.0" cy="180.2" r="3" fill="#f2f2ee" />
+<circle cx="271.1" cy="146.4" r="3" fill="#f2f2ee" />
+<circle cx="281.5" cy="113.4" r="3" fill="#f2f2ee" />
+<circle cx="306.5" cy="89.7" r="3" fill="#f2f2ee" />
+<circle cx="340.0" cy="81.0" r="4" fill="#f2f2ee" />
+<circle cx="373.5" cy="89.7" r="3" fill="#f2f2ee" />
+<circle cx="398.5" cy="113.4" r="3" fill="#f2f2ee" />
+<circle cx="408.9" cy="146.4" r="3" fill="#f2f2ee" />
+<circle cx="402.0" cy="180.2" r="3" fill="#f2f2ee" />
+<circle cx="379.6" cy="206.5" r="4" fill="#f2f2ee" />
+<g data-k="vol" data-x="340" data-y="150">
+<circle cx="340" cy="150" r="57" fill="#050506" />
+<circle cx="340" cy="150" r="50" fill="#b4b5b8" class="knob"/>
+<line x1="340" y1="148" x2="340" y2="104" stroke="#111" stroke-width="7"/>
+</g>
+<text x="276" y="226" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >0</text>
+<text x="406" y="226" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >10</text>
+<g data-b="808">
+<rect x="542" y="86" width="96" height="44" rx="9" fill="#a9a89f" stroke="#000" stroke-width="3"/>
+<text x="590" y="118" font-size="30" fill="#f2f2ee" text-anchor="middle" font-weight="700" >808</text>
+</g>
+<g data-b="909">
+<rect x="542" y="178" width="96" height="44" rx="9" fill="#a9a89f" stroke="#000" stroke-width="3"/>
+<text x="590" y="210" font-size="30" fill="#f2f2ee" text-anchor="middle" font-weight="700" >909</text>
+</g>
+<circle cx="695" cy="100" r="13" fill="#5a1016" data-l="808"/>
+<circle cx="695" cy="195" r="13" fill="#5a1016" data-l="909"/>
+<circle cx="695" cy="292" r="13" fill="#5a1016" data-l="write"/>
+<rect x="195" y="244" width="535" height="34" rx="0" fill="#7d7f84" />
+<text x="345" y="269" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >VOLUME</text>
+<text x="592" y="269" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >DRUM KIT</text>
+<circle cx="380" cy="340" r="38" fill="#c9c9c9" />
+<circle cx="380" cy="340" r="26" fill="#000" />
+<g data-s="write" data-x="590" data-ways="2">
+<rect x="535" y="320" width="110" height="40" rx="5" fill="#000" />
+<g class="slide">
+<rect x="539" y="323" width="46" height="34" rx="3" fill="#2b2b2f" />
+<rect x="546" y="325" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="554" y="325" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="562" y="325" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="570" y="325" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="578" y="325" width="3" height="30" rx="0" fill="#0c0c0e" />
+</g></g>
+<line x1="695" y1="312" x2="695" y2="365" stroke="#f2f2ee" stroke-width="3"/>
+<text x="550" y="385" font-size="18" fill="#f2f2ee" text-anchor="middle" font-weight="700" >PROTECT</text>
+<text x="672" y="385" font-size="18" fill="#f2f2ee" text-anchor="middle" font-weight="700" >ENABLE</text>
+<g data-b="1">
+<rect x="767" y="70" width="96" height="44" rx="9" fill="#a9a89f" stroke="#000" stroke-width="3"/>
+<text x="815" y="102" font-size="30" fill="#f2f2ee" text-anchor="middle" font-weight="700" >1</text>
+<text x="815" y="131" font-size="16" fill="#f2f2ee" text-anchor="middle" font-weight="700" >DRUM SELECT</text>
+</g>
+<g data-b="2">
+<rect x="912" y="70" width="96" height="44" rx="9" fill="#a9a89f" stroke="#000" stroke-width="3"/>
+<text x="960" y="102" font-size="30" fill="#f2f2ee" text-anchor="middle" font-weight="700" >2</text>
+<text x="960" y="131" font-size="16" fill="#f2f2ee" text-anchor="middle" font-weight="700" >FRONT CUT</text>
+</g>
+<g data-b="3">
+<rect x="1060" y="70" width="96" height="44" rx="9" fill="#a9a89f" stroke="#000" stroke-width="3"/>
+<text x="1108" y="102" font-size="30" fill="#f2f2ee" text-anchor="middle" font-weight="700" >3</text>
+<text x="1108" y="131" font-size="16" fill="#f2f2ee" text-anchor="middle" font-weight="700" >CONT / VELOCITY</text>
+</g>
+<g data-b="4">
+<rect x="767" y="146" width="96" height="44" rx="9" fill="#a9a89f" stroke="#000" stroke-width="3"/>
+<text x="815" y="178" font-size="30" fill="#f2f2ee" text-anchor="middle" font-weight="700" >4</text>
+<text x="815" y="207" font-size="16" fill="#f2f2ee" text-anchor="middle" font-weight="700" >NOTE-OFF REC</text>
+</g>
+<g data-b="5">
+<rect x="912" y="146" width="96" height="44" rx="9" fill="#a9a89f" stroke="#000" stroke-width="3"/>
+<text x="960" y="178" font-size="30" fill="#f2f2ee" text-anchor="middle" font-weight="700" >5</text>
+<text x="960" y="207" font-size="16" fill="#f2f2ee" text-anchor="middle" font-weight="700" >GEN MIDI SET</text>
+</g>
+<g data-b="6">
+<rect x="1060" y="146" width="96" height="44" rx="9" fill="#a9a89f" stroke="#000" stroke-width="3"/>
+<text x="1108" y="178" font-size="30" fill="#f2f2ee" text-anchor="middle" font-weight="700" >6</text>
+<text x="1108" y="207" font-size="16" fill="#f2f2ee" text-anchor="middle" font-weight="700" >OUTPUT SET</text>
+</g>
+<g data-b="7">
+<rect x="767" y="222" width="96" height="44" rx="9" fill="#a9a89f" stroke="#000" stroke-width="3"/>
+<text x="815" y="254" font-size="30" fill="#f2f2ee" text-anchor="middle" font-weight="700" >7</text>
+<text x="815" y="283" font-size="16" fill="#f2f2ee" text-anchor="middle" font-weight="700" >ASSIGN BANK</text>
+</g>
+<g data-b="8">
+<rect x="912" y="222" width="96" height="44" rx="9" fill="#a9a89f" stroke="#000" stroke-width="3"/>
+<text x="960" y="254" font-size="30" fill="#f2f2ee" text-anchor="middle" font-weight="700" >8</text>
+<text x="960" y="283" font-size="16" fill="#f2f2ee" text-anchor="middle" font-weight="700" >DISTORTION</text>
+</g>
+<g data-b="9">
+<rect x="1060" y="222" width="96" height="44" rx="9" fill="#a9a89f" stroke="#000" stroke-width="3"/>
+<text x="1108" y="254" font-size="30" fill="#f2f2ee" text-anchor="middle" font-weight="700" >9</text>
+<text x="1108" y="283" font-size="16" fill="#f2f2ee" text-anchor="middle" font-weight="700" >DEMO</text>
+</g>
+<g data-b="−">
+<rect x="767" y="300" width="96" height="44" rx="9" fill="#a9a89f" stroke="#000" stroke-width="3"/>
+<text x="815" y="332" font-size="30" fill="#f2f2ee" text-anchor="middle" font-weight="700" >−</text>
+<text x="815" y="361" font-size="16" fill="#f2f2ee" text-anchor="middle" font-weight="700" >SAVE TYPE</text>
+<rect x="769" y="366" width="92" height="18" rx="0" fill="#f2f2ee" />
+<text x="815" y="381" font-size="16" fill="#141418" text-anchor="middle" font-weight="700" >COMPARE</text>
+</g>
+<g data-b="0">
+<rect x="912" y="300" width="96" height="44" rx="9" fill="#a9a89f" stroke="#000" stroke-width="3"/>
+<text x="960" y="332" font-size="30" fill="#f2f2ee" text-anchor="middle" font-weight="700" >0</text>
+<text x="960" y="361" font-size="16" fill="#f2f2ee" text-anchor="middle" font-weight="700" >TRIGGER</text>
+<text x="960" y="378" font-size="16" fill="#f2f2ee" text-anchor="middle" font-weight="700" >START STOP</text>
+</g>
+<g data-b="+">
+<rect x="1060" y="300" width="96" height="44" rx="9" fill="#a9a89f" stroke="#000" stroke-width="3"/>
+<text x="1108" y="332" font-size="30" fill="#f2f2ee" text-anchor="middle" font-weight="700" >+</text>
+<text x="1108" y="361" font-size="16" fill="#f2f2ee" text-anchor="middle" font-weight="700" >SAVE</text>
+<rect x="1062" y="366" width="92" height="18" rx="0" fill="#f2f2ee" />
+<text x="1108" y="381" font-size="16" fill="#141418" text-anchor="middle" font-weight="700" >WRITE</text>
+</g>
+<rect x="1182" y="80" width="385" height="225" rx="8" fill="#09090b" />
+<rect x="1205" y="122" width="210" height="135" rx="0" fill="#4d0f12" />
+<text x="1310" y="232" font-size="130" fill="#6b181c" text-anchor="middle" font-weight="400" id="seg" font-family="monospace" font-style="italic">88</text>
+<text x="1430" y="136" font-size="17" fill="#f2f2ee" text-anchor="start" font-weight="700" >PROGRAM</text>
+<circle cx="1542" cy="130" r="10" fill="#5a1016" data-l="PROGRAM"/>
+<text x="1430" y="172" font-size="17" fill="#f2f2ee" text-anchor="start" font-weight="700" >MIDI RX CH</text>
+<circle cx="1542" cy="166" r="10" fill="#5a1016" data-l="MIDI RX CH"/>
+<text x="1430" y="208" font-size="17" fill="#f2f2ee" text-anchor="start" font-weight="700" >MIDI TX CH</text>
+<circle cx="1542" cy="202" r="10" fill="#5a1016" data-l="MIDI TX CH"/>
+<text x="1430" y="244" font-size="17" fill="#f2f2ee" text-anchor="start" font-weight="700" >UTILITY</text>
+<circle cx="1542" cy="238" r="10" fill="#5a1016" data-l="UTILITY"/>
+<text x="1430" y="280" font-size="17" fill="#f2f2ee" text-anchor="start" font-weight="700" >SAVE</text>
+<circle cx="1542" cy="274" r="10" fill="#5a1016" data-l="SAVE"/>
+<text x="1240" y="292" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >EDIT ┘</text>
+<text x="1340" y="292" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >WRITE ┘</text>
+<g data-b="audition">
+<rect x="1227" y="300" width="96" height="44" rx="9" fill="#a9a89f" stroke="#000" stroke-width="3"/>
+<text x="1275" y="332" font-size="30" fill="#f2f2ee" text-anchor="middle" font-weight="700" >♪</text>
+<text x="1275" y="361" font-size="16" fill="#f2f2ee" text-anchor="middle" font-weight="700" >AUDITION</text>
+</g>
+<g data-b="mode">
+<rect x="1410" y="300" width="96" height="44" rx="9" fill="#a9a89f" stroke="#000" stroke-width="3"/>
+<text x="1458" y="332" font-size="30" fill="#f2f2ee" text-anchor="middle" font-weight="700" ></text>
+</g>
+<text x="1458" y="330" font-size="21" fill="#f2f2ee" text-anchor="middle" font-weight="700" >SELECT</text>
+<path d="M1458 297 v-10 h70" fill="none" stroke="#f2f2ee" stroke-width="3"/>
+<rect x="195" y="400" width="1385" height="34" rx="0" fill="#7d7f84" />
+<text x="380" y="425" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >HEADPHONES</text>
+<text x="590" y="425" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >WRITE</text>
+<text x="955" y="425" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >DATA ENTRY</text>
+<text x="1270" y="425" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >AUTO TRIGGER</text>
+<text x="1455" y="425" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >MODE</text>
+<rect x="1592" y="20" width="375" height="46" rx="0" fill="#e8721c" />
+<text x="1779.5" y="53" font-size="27" fill="#f2f2ee" text-anchor="middle" font-weight="700" >BASS DRUM</text>
+<circle cx="1657.3" cy="186.7" r="3" fill="#f2f2ee" />
+<circle cx="1638.8" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="1633.1" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="1641.7" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="1662.4" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="1690.0" cy="83.0" r="4" fill="#f2f2ee" />
+<circle cx="1717.6" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="1738.3" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="1746.9" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="1741.2" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="1722.7" cy="186.7" r="4" fill="#f2f2ee" />
+<g data-k="bd.Tune" data-x="1690" data-y="140">
+<circle cx="1690" cy="140" r="45" fill="#050506" />
+<circle cx="1690" cy="140" r="38" fill="#b4b5b8" class="knob"/>
+<line x1="1690" y1="138" x2="1690" y2="106" stroke="#111" stroke-width="7"/>
+</g>
+<text x="1638" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >−5</text>
+<text x="1744" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >+5</text>
+<circle cx="1829.3" cy="186.7" r="3" fill="#f2f2ee" />
+<circle cx="1810.8" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="1805.1" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="1813.7" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="1834.4" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="1862.0" cy="83.0" r="4" fill="#f2f2ee" />
+<circle cx="1889.6" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="1910.3" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="1918.9" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="1913.2" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="1894.7" cy="186.7" r="4" fill="#f2f2ee" />
+<g data-k="bd.Level" data-x="1862" data-y="140">
+<circle cx="1862" cy="140" r="45" fill="#050506" />
+<circle cx="1862" cy="140" r="38" fill="#b4b5b8" class="knob"/>
+<line x1="1862" y1="138" x2="1862" y2="106" stroke="#111" stroke-width="7"/>
+</g>
+<text x="1810" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >0</text>
+<text x="1916" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >10</text>
+<circle cx="1657.3" cy="358.7" r="3" fill="#f2f2ee" />
+<circle cx="1638.8" cy="337.0" r="3" fill="#f2f2ee" />
+<circle cx="1633.1" cy="309.0" r="3" fill="#f2f2ee" />
+<circle cx="1641.7" cy="281.8" r="3" fill="#f2f2ee" />
+<circle cx="1662.4" cy="262.1" r="3" fill="#f2f2ee" />
+<circle cx="1690.0" cy="255.0" r="4" fill="#f2f2ee" />
+<circle cx="1717.6" cy="262.1" r="3" fill="#f2f2ee" />
+<circle cx="1738.3" cy="281.8" r="3" fill="#f2f2ee" />
+<circle cx="1746.9" cy="309.0" r="3" fill="#f2f2ee" />
+<circle cx="1741.2" cy="337.0" r="3" fill="#f2f2ee" />
+<circle cx="1722.7" cy="358.7" r="4" fill="#f2f2ee" />
+<g data-k="bd.Attack" data-x="1690" data-y="312">
+<circle cx="1690" cy="312" r="45" fill="#050506" />
+<circle cx="1690" cy="312" r="38" fill="#b4b5b8" class="knob"/>
+<line x1="1690" y1="310" x2="1690" y2="278" stroke="#111" stroke-width="7"/>
+</g>
+<text x="1638" y="376" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >0</text>
+<text x="1744" y="376" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >10</text>
+<circle cx="1829.3" cy="358.7" r="3" fill="#f2f2ee" />
+<circle cx="1810.8" cy="337.0" r="3" fill="#f2f2ee" />
+<circle cx="1805.1" cy="309.0" r="3" fill="#f2f2ee" />
+<circle cx="1813.7" cy="281.8" r="3" fill="#f2f2ee" />
+<circle cx="1834.4" cy="262.1" r="3" fill="#f2f2ee" />
+<circle cx="1862.0" cy="255.0" r="4" fill="#f2f2ee" />
+<circle cx="1889.6" cy="262.1" r="3" fill="#f2f2ee" />
+<circle cx="1910.3" cy="281.8" r="3" fill="#f2f2ee" />
+<circle cx="1918.9" cy="309.0" r="3" fill="#f2f2ee" />
+<circle cx="1913.2" cy="337.0" r="3" fill="#f2f2ee" />
+<circle cx="1894.7" cy="358.7" r="4" fill="#f2f2ee" />
+<g data-k="bd.Decay" data-x="1862" data-y="312">
+<circle cx="1862" cy="312" r="45" fill="#050506" />
+<circle cx="1862" cy="312" r="38" fill="#b4b5b8" class="knob"/>
+<line x1="1862" y1="310" x2="1862" y2="278" stroke="#111" stroke-width="7"/>
+</g>
+<text x="1810" y="376" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >0</text>
+<text x="1916" y="376" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >10</text>
+<rect x="1592" y="212" width="375" height="34" rx="0" fill="#7d7f84" />
+<text x="1690" y="237" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >TUNE</text>
+<text x="1862" y="237" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >LEVEL</text>
+<rect x="1592" y="400" width="375" height="34" rx="0" fill="#7d7f84" />
+<text x="1690" y="425" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >ATTACK / TONE</text>
+<text x="1862" y="425" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >DECAY</text>
+<rect x="1975" y="20" width="365" height="46" rx="0" fill="#e8721c" />
+<text x="2157.5" y="53" font-size="27" fill="#f2f2ee" text-anchor="middle" font-weight="700" >SNARE DRUM</text>
+<circle cx="2037.3" cy="186.7" r="3" fill="#f2f2ee" />
+<circle cx="2018.8" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="2013.1" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="2021.7" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="2042.4" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="2070.0" cy="83.0" r="4" fill="#f2f2ee" />
+<circle cx="2097.6" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="2118.3" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="2126.9" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="2121.2" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="2102.7" cy="186.7" r="4" fill="#f2f2ee" />
+<g data-k="sd.Tune" data-x="2070" data-y="140">
+<circle cx="2070" cy="140" r="45" fill="#050506" />
+<circle cx="2070" cy="140" r="38" fill="#b4b5b8" class="knob"/>
+<line x1="2070" y1="138" x2="2070" y2="106" stroke="#111" stroke-width="7"/>
+</g>
+<text x="2018" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >−5</text>
+<text x="2124" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >+5</text>
+<circle cx="2212.3" cy="186.7" r="3" fill="#f2f2ee" />
+<circle cx="2193.8" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="2188.1" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="2196.7" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="2217.4" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="2245.0" cy="83.0" r="4" fill="#f2f2ee" />
+<circle cx="2272.6" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="2293.3" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="2301.9" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="2296.2" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="2277.7" cy="186.7" r="4" fill="#f2f2ee" />
+<g data-k="sd.Level" data-x="2245" data-y="140">
+<circle cx="2245" cy="140" r="45" fill="#050506" />
+<circle cx="2245" cy="140" r="38" fill="#b4b5b8" class="knob"/>
+<line x1="2245" y1="138" x2="2245" y2="106" stroke="#111" stroke-width="7"/>
+</g>
+<text x="2193" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >0</text>
+<text x="2299" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >10</text>
+<circle cx="2037.3" cy="358.7" r="3" fill="#f2f2ee" />
+<circle cx="2018.8" cy="337.0" r="3" fill="#f2f2ee" />
+<circle cx="2013.1" cy="309.0" r="3" fill="#f2f2ee" />
+<circle cx="2021.7" cy="281.8" r="3" fill="#f2f2ee" />
+<circle cx="2042.4" cy="262.1" r="3" fill="#f2f2ee" />
+<circle cx="2070.0" cy="255.0" r="4" fill="#f2f2ee" />
+<circle cx="2097.6" cy="262.1" r="3" fill="#f2f2ee" />
+<circle cx="2118.3" cy="281.8" r="3" fill="#f2f2ee" />
+<circle cx="2126.9" cy="309.0" r="3" fill="#f2f2ee" />
+<circle cx="2121.2" cy="337.0" r="3" fill="#f2f2ee" />
+<circle cx="2102.7" cy="358.7" r="4" fill="#f2f2ee" />
+<g data-k="sd.Tone" data-x="2070" data-y="312">
+<circle cx="2070" cy="312" r="45" fill="#050506" />
+<circle cx="2070" cy="312" r="38" fill="#b4b5b8" class="knob"/>
+<line x1="2070" y1="310" x2="2070" y2="278" stroke="#111" stroke-width="7"/>
+</g>
+<text x="2018" y="376" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >0</text>
+<text x="2124" y="376" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >10</text>
+<circle cx="2212.3" cy="358.7" r="3" fill="#f2f2ee" />
+<circle cx="2193.8" cy="337.0" r="3" fill="#f2f2ee" />
+<circle cx="2188.1" cy="309.0" r="3" fill="#f2f2ee" />
+<circle cx="2196.7" cy="281.8" r="3" fill="#f2f2ee" />
+<circle cx="2217.4" cy="262.1" r="3" fill="#f2f2ee" />
+<circle cx="2245.0" cy="255.0" r="4" fill="#f2f2ee" />
+<circle cx="2272.6" cy="262.1" r="3" fill="#f2f2ee" />
+<circle cx="2293.3" cy="281.8" r="3" fill="#f2f2ee" />
+<circle cx="2301.9" cy="309.0" r="3" fill="#f2f2ee" />
+<circle cx="2296.2" cy="337.0" r="3" fill="#f2f2ee" />
+<circle cx="2277.7" cy="358.7" r="4" fill="#f2f2ee" />
+<g data-k="sd.Snappy" data-x="2245" data-y="312">
+<circle cx="2245" cy="312" r="45" fill="#050506" />
+<circle cx="2245" cy="312" r="38" fill="#b4b5b8" class="knob"/>
+<line x1="2245" y1="310" x2="2245" y2="278" stroke="#111" stroke-width="7"/>
+</g>
+<text x="2193" y="376" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >0</text>
+<text x="2299" y="376" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >10</text>
+<rect x="1975" y="212" width="365" height="34" rx="0" fill="#7d7f84" />
+<text x="2070" y="237" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >TUNE</text>
+<text x="2245" y="237" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >LEVEL</text>
+<rect x="1975" y="400" width="365" height="34" rx="0" fill="#7d7f84" />
+<text x="2070" y="425" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >TONE</text>
+<text x="2245" y="425" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >SNAPPY</text>
+<rect x="2348" y="20" width="340" height="46" rx="0" fill="#e8721c" />
+<text x="2518.0" y="53" font-size="27" fill="#f2f2ee" text-anchor="middle" font-weight="700" >TOM TOMS</text>
+<circle cx="2397.3" cy="186.7" r="3" fill="#f2f2ee" />
+<circle cx="2378.8" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="2373.1" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="2381.7" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="2402.4" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="2430.0" cy="83.0" r="4" fill="#f2f2ee" />
+<circle cx="2457.6" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="2478.3" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="2486.9" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="2481.2" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="2462.7" cy="186.7" r="4" fill="#f2f2ee" />
+<g data-k="tom.Tune" data-x="2430" data-y="140">
+<circle cx="2430" cy="140" r="45" fill="#050506" />
+<circle cx="2430" cy="140" r="38" fill="#b4b5b8" class="knob"/>
+<line x1="2430" y1="138" x2="2430" y2="106" stroke="#111" stroke-width="7"/>
+</g>
+<text x="2378" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >−5</text>
+<text x="2484" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >+5</text>
+<circle cx="2572.3" cy="186.7" r="3" fill="#f2f2ee" />
+<circle cx="2553.8" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="2548.1" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="2556.7" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="2577.4" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="2605.0" cy="83.0" r="4" fill="#f2f2ee" />
+<circle cx="2632.6" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="2653.3" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="2661.9" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="2656.2" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="2637.7" cy="186.7" r="4" fill="#f2f2ee" />
+<g data-k="tom.Level" data-x="2605" data-y="140">
+<circle cx="2605" cy="140" r="45" fill="#050506" />
+<circle cx="2605" cy="140" r="38" fill="#b4b5b8" class="knob"/>
+<line x1="2605" y1="138" x2="2605" y2="106" stroke="#111" stroke-width="7"/>
+</g>
+<text x="2553" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >0</text>
+<text x="2659" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >10</text>
+<circle cx="2397.3" cy="358.7" r="3" fill="#f2f2ee" />
+<circle cx="2378.8" cy="337.0" r="3" fill="#f2f2ee" />
+<circle cx="2373.1" cy="309.0" r="3" fill="#f2f2ee" />
+<circle cx="2381.7" cy="281.8" r="3" fill="#f2f2ee" />
+<circle cx="2402.4" cy="262.1" r="3" fill="#f2f2ee" />
+<circle cx="2430.0" cy="255.0" r="4" fill="#f2f2ee" />
+<circle cx="2457.6" cy="262.1" r="3" fill="#f2f2ee" />
+<circle cx="2478.3" cy="281.8" r="3" fill="#f2f2ee" />
+<circle cx="2486.9" cy="309.0" r="3" fill="#f2f2ee" />
+<circle cx="2481.2" cy="337.0" r="3" fill="#f2f2ee" />
+<circle cx="2462.7" cy="358.7" r="4" fill="#f2f2ee" />
+<g data-k="tom.Decay" data-x="2430" data-y="312">
+<circle cx="2430" cy="312" r="45" fill="#050506" />
+<circle cx="2430" cy="312" r="38" fill="#b4b5b8" class="knob"/>
+<line x1="2430" y1="310" x2="2430" y2="278" stroke="#111" stroke-width="7"/>
+</g>
+<text x="2378" y="376" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >0</text>
+<text x="2484" y="376" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >10</text>
+<g data-s="tom" data-x="2605" data-ways="3">
+<rect x="2550" y="290" width="110" height="40" rx="5" fill="#000" />
+<g class="slide">
+<rect x="2554" y="293" width="46" height="34" rx="3" fill="#2b2b2f" />
+<rect x="2561" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="2569" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="2577" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="2585" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="2593" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+</g></g>
+<text x="2560" y="355" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >LOW</text>
+<text x="2560" y="377" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >1</text>
+<text x="2605" y="355" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >MID</text>
+<text x="2605" y="377" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >2</text>
+<text x="2655" y="355" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >HIGH</text>
+<text x="2655" y="377" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >3</text>
+<rect x="2348" y="212" width="340" height="34" rx="0" fill="#7d7f84" />
+<text x="2430" y="237" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >TUNE</text>
+<text x="2605" y="237" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >LEVEL</text>
+<rect x="2348" y="400" width="340" height="34" rx="0" fill="#7d7f84" />
+<text x="2430" y="425" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >DECAY</text>
+<text x="2605" y="425" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >SELECT</text>
+<rect x="2696" y="20" width="340" height="46" rx="0" fill="#e8721c" />
+<text x="2866.0" y="53" font-size="27" fill="#f2f2ee" text-anchor="middle" font-weight="700" >R’SHOT  H’CLAP  C’BELL</text>
+<circle cx="2742.3" cy="186.7" r="3" fill="#f2f2ee" />
+<circle cx="2723.8" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="2718.1" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="2726.7" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="2747.4" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="2775.0" cy="83.0" r="4" fill="#f2f2ee" />
+<circle cx="2802.6" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="2823.3" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="2831.9" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="2826.2" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="2807.7" cy="186.7" r="4" fill="#f2f2ee" />
+<g data-k="rs.Tune" data-x="2775" data-y="140">
+<circle cx="2775" cy="140" r="45" fill="#050506" />
+<circle cx="2775" cy="140" r="38" fill="#b4b5b8" class="knob"/>
+<line x1="2775" y1="138" x2="2775" y2="106" stroke="#111" stroke-width="7"/>
+</g>
+<text x="2723" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >−5</text>
+<text x="2829" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >+5</text>
+<circle cx="2917.3" cy="186.7" r="3" fill="#f2f2ee" />
+<circle cx="2898.8" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="2893.1" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="2901.7" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="2922.4" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="2950.0" cy="83.0" r="4" fill="#f2f2ee" />
+<circle cx="2977.6" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="2998.3" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="3006.9" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="3001.2" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="2982.7" cy="186.7" r="4" fill="#f2f2ee" />
+<g data-k="rs.Level" data-x="2950" data-y="140">
+<circle cx="2950" cy="140" r="45" fill="#050506" />
+<circle cx="2950" cy="140" r="38" fill="#b4b5b8" class="knob"/>
+<line x1="2950" y1="138" x2="2950" y2="106" stroke="#111" stroke-width="7"/>
+</g>
+<text x="2898" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >0</text>
+<text x="3004" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >10</text>
+<g data-s="rs" data-x="2935" data-ways="3">
+<rect x="2880" y="290" width="110" height="40" rx="5" fill="#000" />
+<g class="slide">
+<rect x="2884" y="293" width="46" height="34" rx="3" fill="#2b2b2f" />
+<rect x="2891" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="2899" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="2907" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="2915" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="2923" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+</g></g>
+<text x="2868" y="358" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >R’SHT</text>
+<text x="2935" y="358" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >H’CLP</text>
+<text x="3002" y="358" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >C’BLL</text>
+<rect x="2696" y="212" width="340" height="34" rx="0" fill="#7d7f84" />
+<text x="2775" y="237" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >TUNE</text>
+<text x="2950" y="237" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >LEVEL</text>
+<rect x="2696" y="400" width="340" height="34" rx="0" fill="#7d7f84" />
+<text x="2935" y="425" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >SELECT</text>
+<rect x="3044" y="20" width="325" height="46" rx="0" fill="#e8721c" />
+<text x="3206.5" y="53" font-size="27" fill="#f2f2ee" text-anchor="middle" font-weight="700" >HI HAT</text>
+<circle cx="3087.3" cy="186.7" r="3" fill="#f2f2ee" />
+<circle cx="3068.8" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="3063.1" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="3071.7" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="3092.4" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="3120.0" cy="83.0" r="4" fill="#f2f2ee" />
+<circle cx="3147.6" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="3168.3" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="3176.9" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="3171.2" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="3152.7" cy="186.7" r="4" fill="#f2f2ee" />
+<g data-k="hh.Tune" data-x="3120" data-y="140">
+<circle cx="3120" cy="140" r="45" fill="#050506" />
+<circle cx="3120" cy="140" r="38" fill="#b4b5b8" class="knob"/>
+<line x1="3120" y1="138" x2="3120" y2="106" stroke="#111" stroke-width="7"/>
+</g>
+<text x="3068" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >−5</text>
+<text x="3174" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >+5</text>
+<circle cx="3257.3" cy="186.7" r="3" fill="#f2f2ee" />
+<circle cx="3238.8" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="3233.1" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="3241.7" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="3262.4" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="3290.0" cy="83.0" r="4" fill="#f2f2ee" />
+<circle cx="3317.6" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="3338.3" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="3346.9" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="3341.2" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="3322.7" cy="186.7" r="4" fill="#f2f2ee" />
+<g data-k="hh.Level" data-x="3290" data-y="140">
+<circle cx="3290" cy="140" r="45" fill="#050506" />
+<circle cx="3290" cy="140" r="38" fill="#b4b5b8" class="knob"/>
+<line x1="3290" y1="138" x2="3290" y2="106" stroke="#111" stroke-width="7"/>
+</g>
+<text x="3238" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >0</text>
+<text x="3344" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >10</text>
+<circle cx="3087.3" cy="358.7" r="3" fill="#f2f2ee" />
+<circle cx="3068.8" cy="337.0" r="3" fill="#f2f2ee" />
+<circle cx="3063.1" cy="309.0" r="3" fill="#f2f2ee" />
+<circle cx="3071.7" cy="281.8" r="3" fill="#f2f2ee" />
+<circle cx="3092.4" cy="262.1" r="3" fill="#f2f2ee" />
+<circle cx="3120.0" cy="255.0" r="4" fill="#f2f2ee" />
+<circle cx="3147.6" cy="262.1" r="3" fill="#f2f2ee" />
+<circle cx="3168.3" cy="281.8" r="3" fill="#f2f2ee" />
+<circle cx="3176.9" cy="309.0" r="3" fill="#f2f2ee" />
+<circle cx="3171.2" cy="337.0" r="3" fill="#f2f2ee" />
+<circle cx="3152.7" cy="358.7" r="4" fill="#f2f2ee" />
+<g data-k="hh.Decay" data-x="3120" data-y="312">
+<circle cx="3120" cy="312" r="45" fill="#050506" />
+<circle cx="3120" cy="312" r="38" fill="#b4b5b8" class="knob"/>
+<line x1="3120" y1="310" x2="3120" y2="278" stroke="#111" stroke-width="7"/>
+</g>
+<text x="3068" y="376" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >0</text>
+<text x="3174" y="376" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >10</text>
+<g data-s="hh" data-x="3290" data-ways="2">
+<rect x="3235" y="290" width="110" height="40" rx="5" fill="#000" />
+<g class="slide">
+<rect x="3239" y="293" width="46" height="34" rx="3" fill="#2b2b2f" />
+<rect x="3246" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="3254" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="3262" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="3270" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="3278" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+</g></g>
+<text x="3245" y="358" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >CLOSED</text>
+<text x="3345" y="358" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >OPEN</text>
+<rect x="3044" y="212" width="325" height="34" rx="0" fill="#7d7f84" />
+<text x="3120" y="237" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >TUNE</text>
+<text x="3290" y="237" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >LEVEL</text>
+<rect x="3044" y="400" width="325" height="34" rx="0" fill="#7d7f84" />
+<text x="3120" y="425" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >DECAY</text>
+<text x="3290" y="425" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >SELECT</text>
+<rect x="3377" y="20" width="300" height="46" rx="0" fill="#e8721c" />
+<text x="3527.0" y="53" font-size="27" fill="#f2f2ee" text-anchor="middle" font-weight="700" >CYMBALS</text>
+<circle cx="3417.3" cy="186.7" r="3" fill="#f2f2ee" />
+<circle cx="3398.8" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="3393.1" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="3401.7" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="3422.4" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="3450.0" cy="83.0" r="4" fill="#f2f2ee" />
+<circle cx="3477.6" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="3498.3" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="3506.9" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="3501.2" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="3482.7" cy="186.7" r="4" fill="#f2f2ee" />
+<g data-k="cy.Tune" data-x="3450" data-y="140">
+<circle cx="3450" cy="140" r="45" fill="#050506" />
+<circle cx="3450" cy="140" r="38" fill="#b4b5b8" class="knob"/>
+<line x1="3450" y1="138" x2="3450" y2="106" stroke="#111" stroke-width="7"/>
+</g>
+<text x="3398" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >−5</text>
+<text x="3504" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >+5</text>
+<circle cx="3572.3" cy="186.7" r="3" fill="#f2f2ee" />
+<circle cx="3553.8" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="3548.1" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="3556.7" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="3577.4" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="3605.0" cy="83.0" r="4" fill="#f2f2ee" />
+<circle cx="3632.6" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="3653.3" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="3661.9" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="3656.2" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="3637.7" cy="186.7" r="4" fill="#f2f2ee" />
+<g data-k="cy.Level" data-x="3605" data-y="140">
+<circle cx="3605" cy="140" r="45" fill="#050506" />
+<circle cx="3605" cy="140" r="38" fill="#b4b5b8" class="knob"/>
+<line x1="3605" y1="138" x2="3605" y2="106" stroke="#111" stroke-width="7"/>
+</g>
+<text x="3553" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >0</text>
+<text x="3659" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >10</text>
+<circle cx="3417.3" cy="358.7" r="3" fill="#f2f2ee" />
+<circle cx="3398.8" cy="337.0" r="3" fill="#f2f2ee" />
+<circle cx="3393.1" cy="309.0" r="3" fill="#f2f2ee" />
+<circle cx="3401.7" cy="281.8" r="3" fill="#f2f2ee" />
+<circle cx="3422.4" cy="262.1" r="3" fill="#f2f2ee" />
+<circle cx="3450.0" cy="255.0" r="4" fill="#f2f2ee" />
+<circle cx="3477.6" cy="262.1" r="3" fill="#f2f2ee" />
+<circle cx="3498.3" cy="281.8" r="3" fill="#f2f2ee" />
+<circle cx="3506.9" cy="309.0" r="3" fill="#f2f2ee" />
+<circle cx="3501.2" cy="337.0" r="3" fill="#f2f2ee" />
+<circle cx="3482.7" cy="358.7" r="4" fill="#f2f2ee" />
+<g data-k="cy.Decay" data-x="3450" data-y="312">
+<circle cx="3450" cy="312" r="45" fill="#050506" />
+<circle cx="3450" cy="312" r="38" fill="#b4b5b8" class="knob"/>
+<line x1="3450" y1="310" x2="3450" y2="278" stroke="#111" stroke-width="7"/>
+</g>
+<text x="3398" y="376" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >0</text>
+<text x="3504" y="376" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >10</text>
+<g data-s="cy" data-x="3605" data-ways="2">
+<rect x="3550" y="290" width="110" height="40" rx="5" fill="#000" />
+<g class="slide">
+<rect x="3554" y="293" width="46" height="34" rx="3" fill="#2b2b2f" />
+<rect x="3561" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="3569" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="3577" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="3585" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="3593" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+</g></g>
+<text x="3575" y="358" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >CRASH</text>
+<text x="3645" y="358" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >RIDE</text>
+<rect x="3377" y="212" width="300" height="34" rx="0" fill="#7d7f84" />
+<text x="3466" y="237" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >TUNE / TONE</text>
+<text x="3605" y="237" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >LEVEL</text>
+<rect x="3377" y="400" width="300" height="34" rx="0" fill="#7d7f84" />
+<text x="3450" y="425" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >DECAY</text>
+<text x="3605" y="425" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >SELECT</text>
+<rect x="3685" y="20" width="295" height="46" rx="0" fill="#e8721c" />
+<text x="3832.5" y="53" font-size="23" fill="#f2f2ee" text-anchor="middle" font-weight="700" >C’NGAS M’CAS CLAVES</text>
+<circle cx="3722.3" cy="186.7" r="3" fill="#f2f2ee" />
+<circle cx="3703.8" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="3698.1" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="3706.7" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="3727.4" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="3755.0" cy="83.0" r="4" fill="#f2f2ee" />
+<circle cx="3782.6" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="3803.3" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="3811.9" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="3806.2" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="3787.7" cy="186.7" r="4" fill="#f2f2ee" />
+<g data-k="cg.Tune" data-x="3755" data-y="140">
+<circle cx="3755" cy="140" r="45" fill="#050506" />
+<circle cx="3755" cy="140" r="38" fill="#b4b5b8" class="knob"/>
+<line x1="3755" y1="138" x2="3755" y2="106" stroke="#111" stroke-width="7"/>
+</g>
+<text x="3703" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >−5</text>
+<text x="3809" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >+5</text>
+<circle cx="3872.3" cy="186.7" r="3" fill="#f2f2ee" />
+<circle cx="3853.8" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="3848.1" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="3856.7" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="3877.4" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="3905.0" cy="83.0" r="4" fill="#f2f2ee" />
+<circle cx="3932.6" cy="90.1" r="3" fill="#f2f2ee" />
+<circle cx="3953.3" cy="109.8" r="3" fill="#f2f2ee" />
+<circle cx="3961.9" cy="137.0" r="3" fill="#f2f2ee" />
+<circle cx="3956.2" cy="165.0" r="3" fill="#f2f2ee" />
+<circle cx="3937.7" cy="186.7" r="4" fill="#f2f2ee" />
+<g data-k="cg.Level" data-x="3905" data-y="140">
+<circle cx="3905" cy="140" r="45" fill="#050506" />
+<circle cx="3905" cy="140" r="38" fill="#b4b5b8" class="knob"/>
+<line x1="3905" y1="138" x2="3905" y2="106" stroke="#111" stroke-width="7"/>
+</g>
+<text x="3853" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >0</text>
+<text x="3959" y="204" font-size="17" fill="#f2f2ee" text-anchor="middle" font-weight="700" >10</text>
+<g data-s="conga" data-x="3755" data-ways="3">
+<rect x="3700" y="290" width="110" height="40" rx="5" fill="#000" />
+<g class="slide">
+<rect x="3704" y="293" width="46" height="34" rx="3" fill="#2b2b2f" />
+<rect x="3711" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="3719" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="3727" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="3735" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="3743" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+</g></g>
+<g data-s="cg" data-x="3905" data-ways="3">
+<rect x="3850" y="290" width="110" height="40" rx="5" fill="#000" />
+<g class="slide">
+<rect x="3854" y="293" width="46" height="34" rx="3" fill="#2b2b2f" />
+<rect x="3861" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="3869" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="3877" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="3885" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+<rect x="3893" y="295" width="3" height="30" rx="0" fill="#0c0c0e" />
+</g></g>
+<text x="3718" y="352" font-size="15" fill="#f2f2ee" text-anchor="middle" font-weight="700" >LOW</text>
+<text x="3718" y="373" font-size="15" fill="#f2f2ee" text-anchor="middle" font-weight="700" >1</text>
+<text x="3760" y="352" font-size="15" fill="#f2f2ee" text-anchor="middle" font-weight="700" >MID</text>
+<text x="3760" y="373" font-size="15" fill="#f2f2ee" text-anchor="middle" font-weight="700" >2</text>
+<text x="3805" y="352" font-size="15" fill="#f2f2ee" text-anchor="middle" font-weight="700" >HIGH</text>
+<text x="3805" y="373" font-size="15" fill="#f2f2ee" text-anchor="middle" font-weight="700" >3</text>
+<text x="3912" y="352" font-size="13" fill="#f2f2ee" text-anchor="middle" font-weight="700" >C’NGAS M’CAS CL’VES</text>
+<rect x="3685" y="212" width="295" height="34" rx="0" fill="#7d7f84" />
+<text x="3755" y="237" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >TUNE</text>
+<text x="3905" y="237" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >LEVEL</text>
+<rect x="3685" y="400" width="295" height="34" rx="0" fill="#7d7f84" />
+<text x="3780" y="425" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >CONGA SELECT</text>
+<text x="3932" y="425" font-size="22" fill="#f2f2ee" text-anchor="middle" font-weight="700" >SELECT</text>
+<rect x="3988" y="20" width="270" height="46" rx="0" fill="#e8721c" />
+<text x="4120" y="215" font-size="100" fill="#9ea1a8" text-anchor="middle" font-weight="700" font-style="italic" textLength="220" lengthAdjust="spacingAndGlyphs">ASM</text>
+<path d="M4050 190 C4080 95 4130 95 4140 185 S4200 275 4225 185" fill="none" stroke="#e8721c" stroke-width="9"/>
+<text x="4125" y="260" font-size="15" fill="#f2f2ee" text-anchor="middle" font-weight="700" >ANALOGUE SOUND MODELLING</text>
+<rect x="3988" y="400" width="270" height="34" rx="0" fill="#7d7f84" />
+</svg><!--/PANEL--></div>
+<div id="readout" role="status">Drag a knob, move a switch or press a key on the panel.</div>
+<main>
+
+<section data-name="Start"><div class="card">
+<h2>Play and edit a Drum Station from your browser, with firmware 1.4 that lets the page see inside it.</h2>
+<div class="row"><button>Your unit</button><button class="on">Demo unit</button><button>My unit still has its original firmware</button></div>
+<p class="dim">The demo unit needs no hardware. Your unit needs Chrome or Edge and a MIDI interface, both ways.</p>
+</div></section>
+
+<section data-name="Sounds">
+<div class="card row" style="justify-content:space-between">
+  <div class="row"><span class="lcd" id="lcd">05</span><div id="pname">Factory program 05</div><button id="pdown">−</button><button id="pup">+</button></div>
+  <div class="row"><button id="k808">808 kit</button><button id="k909" class="on">909 kit</button><button>Audition</button></div>
+</div>
+<div class="grid" id="sounds"></div>
+<p class="dim">Drag a knob up or down. Positions are shown as on a clock face. Level has no MIDI control: set it on the unit.
+Knobs show what this page last sent or heard, not what the program holds, until reading the edit buffer is built.</p>
+<div class="card"><h3>Play</h3><div class="row" id="pads"></div><p class="dim">Keys Z X C V B N M , play the first eight.</p></div>
+</section>
+
+<section data-name="Programs"><div class="card">
+<h2>Programs <span class="tag">untested</span></h2>
+<p>00–24 are factory and read-only, 25–39 are yours.</p>
+<div class="row"><select><option>25 (user)</option><option>26 (user)</option></select><button>Select on the unit</button></div>
+<h3 style="margin-top:14px">Your programs as files</h3>
+<div class="row"><button>Save one program…</button><button>Save all…</button><button>Put a file back…</button></div>
+<p class="dim">To save: press the button here, then MODE → SAVE on the unit. Writing back needs the unit’s Write switch on Enable.</p>
+</div></section>
+
+<section data-name="Sound code"><div class="card">
+<h2>Load new DSP code <span class="tag">not built</span></h2>
+<p>Sends a new sound program to the unit over MIDI. It is gone at power-off: the unit starts with its own sounds again.</p>
+<div class="row"><button disabled>Choose a file…</button><button disabled>Send</button></div>
+<p class="dim">Waiting on: a first test on a real unit, and a sound program worth sending.</p>
+</div></section>
+
+<section data-name="Firmware">
+<div class="card"><h2>Put firmware 1.4 on your Drum Station <span class="tag">untested on a unit</span></h2>
+<p>For a Drum Station with OS 1.2 or 1.3. It takes about half an hour. Your old chip is the way back: put it back and the unit is as it was. At your own risk.</p>
+<h3>You need</h3>
+<ul>
+<li>A spare <b>27C256, W27C256 or SST27SF256</b> (a 27C512 or W27C512 also works). <b>Not a 28C256</b>: its pins differ. 150 ns or faster is a safe choice.</li>
+<li>A chip programmer that reads and writes these.</li>
+<li>A MIDI interface with an in and an out, and two MIDI cables. Cheap USB-MIDI cables often corrupt long messages: don’t use one.</li>
+<li>Chrome or Edge, for the check over MIDI.</li>
+<li>A screwdriver for the case, and a small flat one to lift the chip.</li>
+</ul></div>
+
+<div class="card"><h3>1. Take out the program chip</h3><ol>
+<li><b>Switch off and unplug the power.</b> Touch bare metal before touching the board.</li>
+<li>Open the case. Find the socketed <b>28-pin</b> chip with a <b>DRUM</b> version label. The 32-pin one holds the sounds: leave it.</li>
+<li><b>Photograph it in its socket</b>, so you can see which way the notch faces.</li>
+<li>Lift it out evenly, a little from each end.</li>
+</ol>
+<img src="board.jpg" alt="Inside a Drum Station 1.3: the 28-pin program chip, labelled DRUM V1.3, at the top left of the board" style="display:block;width:100%;max-width:700px;border-radius:8px">
+<p class="dim">A 1.3 unit with the case open. The chip to take out is the one with the white label, top left. Yours may be labelled or laid out differently: count 14 pins a side.</p></div>
+
+<div class="card"><h3>2. Make your 1.4 image</h3><ol>
+<li>Read the old chip in your programmer as a 27C256 and save the file. Read it twice: the two must be the same. Keep this file and the chip.</li>
+<li>Choose the chip you will burn:<br><select id="chip"><option value="1">27C256, W27C256, SST27SF256 (32 KB)</option><option value="2">27C512, W27C512 (64 KB, the image twice)</option></select></li>
+<li>Choose your file:<br><input type="file" id="stock"></li>
+</ol>
+<p id="result" role="status" class="dim">The file stays in your browser: nothing is uploaded.</p>
+<p><a id="dl" hidden style="color:var(--acc);font-weight:700"></a></p></div>
+
+<div class="card"><h3>3. Burn and fit</h3><ol>
+<li>Put the spare chip in the programmer and choose its exact type.</li>
+<li>Blank check. If it is not blank: a W27C or SST27SF chip can be erased in the programmer; a plain 27C256 needs a UV eraser.</li>
+<li>Write the image you downloaded, then verify. Go on only if verify passes.</li>
+<li>With the unit still unplugged, fit the new chip with the notch the same way as the old one. Check that no pin is bent under or outside the socket.</li>
+</ol></div>
+
+<div class="card"><h3>4. Cable and power on</h3><ol>
+<li>Your interface’s <b>OUT</b> to the Drum Station’s <b>IN</b>, and the Drum Station’s <b>OUT</b> to your interface’s <b>IN</b>.</li>
+<li>Leave the Write switch on <b>Protect</b> and the volume low.</li>
+<li>Hold <b>AUDITION</b> and power on. It may show 14. Some units show no version here, so <b>no 14 is not a failure</b>.</li>
+<li>It should come up on a program number as usual. Dark or odd: power off and check the chip; still wrong, refit the old one.</li>
+</ol></div>
+
+<div class="card"><h3>5. Check over MIDI</h3>
+<p>This only reads: it asks the unit which firmware it has, then reads the whole chip back and checks it against the tested 1.4 image. About 70 seconds. It needs Chrome or Edge.</p>
+<p><button id="midiOn">Connect MIDI</button></p>
+<p class="row" id="ports" hidden><label>Out to the unit <select id="mout"></select></label><label>In from the unit <select id="min"></select></label>
+<button id="check">Check the unit</button></p>
+<p id="checked" role="status"></p></div>
+
+<div class="card"><h3>6. Listen</h3><ol>
+<li>Play a few drums on both kits, change program and turn a knob.</li>
+<li>Utility function 9 starts the demo. It should loop after about 34 bars. It also sends a bass part on MIDI channel 1 from the OUT.</li>
+</ol></div>
+
+<div class="card"><h3>Nothing happens?</h3><table>
+<tr><th>Dark or garbled display</th><td>Power off. Notch direction, bent pin, chip type. Then try the old chip.</td></tr>
+<tr><th>“The unit did not answer”</th><td>Both MIDI cables, the right way round; the right ports; no other program using them.</td></tr>
+<tr><th>“Not firmware 1.4” or “differs”</th><td>Power off and refit the old chip.</td></tr>
+<tr><th>Going back</th><td>Power off and unplug, refit the old chip.</td></tr>
+</table></div>
+</section>
+
+<section data-name="MIDI log"><div class="card">
+<div class="row"><button>Clear</button><button>Copy as text</button><label class="dim"><input type="checkbox"> show every poll</label></div>
+<div class="log">12:04:01.120 → F0 00 20 29 02 7D 60 F7                 ping
+12:04:01.131 ← F0 00 20 29 02 7D 70 00 0E 00 00 F7     firmware 1.4
+12:04:01.400   … 212 polls (display, lights)
+12:04:07.552 → C9 05                                  program 05
+12:04:09.019 → B9 4C 40                               909 bass drum tune, 12 o’clock
+12:04:11.300 → 99 24 64                               note 36, velocity 100</div>
+</div></section>
+
+<section data-name="Help">
+<div class="card"><h2>Help</h2><table>
+<tr><th>Start</th><td>Try the demo unit first. With yours: its IN and OUT both to your interface.</td></tr>
+<tr><th>Controls</th><td>Drag knobs up and down. A dimmed control says why.</td></tr>
+<tr><th>Limits</th><td>No Level control over MIDI. The panel keys and Write switch can’t be pressed from here. Sound code is lost at power-off.</td></tr>
+<tr><th>Privacy</th><td>The page sends nothing anywhere.</td></tr></table></div>
+<div class="card"><h2>Credits</h2>
+<p>Made by Jonno.</p>
+<p>Built on <a style="color:var(--acc)" href="https://github.com/amorgan101010/drumstation-emulator">drumstation-emulator</a> by Aileen Morgan (GPL-3.0-or-later), the <a style="color:var(--acc)" href="https://github.com/mamedev/mame">MAME</a> Drum Station driver and CPU cores, and <a style="color:var(--acc)" href="https://github.com/cryan209/modem-dsp-emu">modem-dsp-emu</a>.</p>
+<p>Source and the patch: <a style="color:var(--acc)" href="https://github.com/jonnosan/dstatdsp">github.com/jonnosan/dstatdsp</a> (MIT).</p>
+<p class="dim">Not made or endorsed by Novation. Drum Station is Novation’s name; TR-808 and TR-909 are Roland’s. No Novation code is included.</p></div>
+</section>
+</main>
+<script>
+const views=["Start","Sounds","Programs","Sound code","Firmware","MIDI log","Help"];
+const show=n=>{document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.dataset.name===n));
+  [...nav.children].forEach(b=>b.classList.toggle("on",b.textContent===n))};
+views.forEach(n=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>show(n);nav.append(b)});
+// [section, sounds in it, controls]; the CC numbers are the manual's controller map, in control order
+const KIT={909:[["Bass drum",{BD:{Tune:76,Attack:77,Decay:78,Dist:107,Pan:106,"Front cut":105}}],
+["Snare",{SD:{Tune:79,Tone:80,Snappy:81,Dist:110,Pan:109,"Front cut":108}}],
+["Toms",{Low:{Tune:85,Decay:86,Dist:84,Pan:83},Mid:{Tune:90,Decay:91,Dist:89,Pan:88},High:{Tune:95,Decay:96,Dist:94,Pan:93}}],
+["Rim / clap",{Rim:{Tune:98,Pan:97},Clap:{Tune:100,Pan:99}}],
+["Hi-hat",{Closed:{Tune:102,Decay:103,Dist:101,Pan:111},Open:{Tune:104,Decay:113,Pan:112}}],
+["Cymbals",{Crash:{Tune:115,Decay:116,Pan:114},Ride:{Tune:118,Decay:119,Pan:117}}]],
+808:[["Bass drum",{BD:{Tune:23,Tone:24,Decay:25,Dist:22,Pan:21,"Front cut":20}}],
+["Snare",{SD:{Tune:29,Tone:30,Snappy:31,Dist:28,Pan:27,"Front cut":26}}],
+["Toms",{Low:{Tune:35,Decay:36,Dist:34,Pan:33},Mid:{Tune:40,Decay:41,Dist:39,Pan:38},High:{Tune:45,Decay:46,Dist:44,Pan:43}}],
+["Rim / clap / cowbell",{Rim:{Tune:48,Pan:47},Clap:{Tune:50,Pan:49},Cowbell:{Tune:53,Dist:52,Pan:51}}],
+["Hi-hat",{Closed:{Tune:55,Decay:56,Pan:54},Open:{Tune:58,Decay:59,Pan:57}}],
+["Cymbal",{Crash:{Tone:61,Decay:62,Pan:60}}],
+["Congas / maracas / claves",{"Low conga":{Tune:65,Dist:64,Pan:63},"Mid conga":{Tune:68,Dist:67,Pan:66},"High conga":{Tune:71,Dist:70,Pan:69},Maracas:{Tune:73,Pan:72},Claves:{Tune:75,Pan:74}}]]};
+const val={},pick={};
+const words=(name,v)=>{
+  if(name==="Pan")return v===64?"centre":(v<64?"L ":"R ")+Math.round(Math.abs(v-64)/.63);
+  if(name==="Dist"){const d=Math.round(v*15/127);return d?""+d:"off"}
+  if(name==="Front cut"){const ms=Math.round(v*99/127);return ms?ms+" ms":"off"}
+  const h=(7+v/127*10)%12, m=Math.round(h*2)/2, w=Math.floor(m)||12; return w+(m%1?":30":" o’clock")};
+function knob(name,cc){
+  const el=document.createElement("div");el.className="k"+(cc?"":" off");
+  const start=cc?(val[cc]??=(name==="Dist"||name==="Front cut"?0:64)):64;
+  el.innerHTML="<i></i>"+name+"<small></small><small></small>";
+  const [,dial,shown,num]=[0,el.children[0],el.children[1],el.children[2]];
+  const draw=v=>{dial.style.setProperty("--a",(v/127*300-150)+"deg");shown.textContent=cc?words(name,v):"on unit";num.textContent=cc?"CC "+cc:"no CC"};
+  draw(start);
+  if(cc)el.onpointerdown=e=>{const y=e.clientY,v0=val[cc];el.setPointerCapture(e.pointerId);
+    el.onpointermove=m=>{val[cc]=Math.max(0,Math.min(127,Math.round(v0+y-m.clientY)));draw(val[cc]);paint()};
+    el.onpointerup=()=>el.onpointermove=null};
+  return el}
+let kit=909;
+function sounds_(){
+  sounds.textContent="";
+  for(const [title,list] of KIT[kit]){
+    const card=document.createElement("div");card.className="card";card.innerHTML="<h3>"+title+"</h3>";
+    const names=Object.keys(list);let now=pick[kit+title]||names[0];
+    if(names.length>1){const r=document.createElement("div");r.className="row";
+      names.forEach(n=>{const b=document.createElement("button");b.textContent=n;if(n===now)b.className="on";b.onclick=()=>{pick[kit+title]=n;sounds_();paint()};r.append(b)});card.append(r)}
+    const ks=document.createElement("div");ks.className="knobs";ks.append(knob("Level",0));
+    for(const [n,cc] of Object.entries(list[now]))ks.append(knob(n,cc));
+    card.append(ks);sounds.append(card)}
+  k808.classList.toggle("on",kit===808);k909.classList.toggle("on",kit===909)}
+k808.onclick=()=>{kit=808;sounds_();paint()};k909.onclick=()=>{kit=909;sounds_();paint()};
+
+// The panel. Its section switches choose which drum the knobs edit, as on the unit.
+const SECTION={bd:["Bass drum"],sd:["Snare"],tom:["Toms"],rs:["Rim / clap","Rim / clap / cowbell"],hh:["Hi-hat"],
+  cy:["Cymbals","Cymbal"],cg:["Congas / maracas / claves"]};
+const WAYS={tom:["Low","Mid","High"],rs:["Rim","Clap","Cowbell"],hh:["Closed","Open"],cy:["Crash","Ride"],
+  conga:["Low","Mid","High"],cg:["Congas","Maracas","Claves"],write:["Protect","Enable"]};
+const at={tom:0,rs:0,hh:0,cy:0,conga:0,cg:0};
+let prog=5,typed="";
+const titleOf=sec=>KIT[kit].find(([t])=>SECTION[sec].includes(t));
+function soundOf(sec){
+  const found=titleOf(sec);if(!found)return null;
+  const [title,list]=found, names=Object.keys(list);
+  if(sec==="cg"){const n=at.cg===0?["Low conga","Mid conga","High conga"][at.conga]:["Maracas","Claves"][at.cg-1];return [title,n,list[n]]}
+  if(sec==="bd"||sec==="sd")return [title,names[0],list[names[0]]];
+  const n=WAYS[sec][at[sec]];return list[n]?[title,n,list[n]]:null}
+function control(key){
+  if(key==="vol")return ["Volume","Volume",7];
+  const [sec,p]=key.split("."), s=soundOf(sec);
+  if(!s)return [SECTION[sec][0],p,0];
+  const [title,name,cc]=s, param=p==="Attack"&&kit===808?"Tone":p==="Tune"&&!cc.Tune?"Tone":p;
+  return [(sec==="bd"||sec==="sd"?title:title+", "+name),param,cc[param]||0]}
+function paint(){
+  for(const k of face.querySelectorAll("[data-k]")){
+    const [,param,cc]=control(k.dataset.k), v=cc?(val[cc]??=(cc===7?100:64)):64;
+    k.classList.toggle("off",!cc);
+    const c=k.querySelector("circle");
+    k.querySelector("line").setAttribute("transform",`rotate(${(v/127*290-145).toFixed(1)} ${c.getAttribute("cx")} ${c.getAttribute("cy")})`)}
+  for(const s of face.querySelectorAll("[data-s]")){
+    const id=s.dataset.s, ways=+s.dataset.ways, i=at[id]??0;
+    s.querySelector(".slide").setAttribute("transform",`translate(${i*(102-46)/(ways-1)} 0)`)}
+  const lit={808:kit===808,909:kit===909,PROGRAM:true};
+  for(const l of face.querySelectorAll("[data-l]"))l.setAttribute("fill",lit[l.dataset.l]?"#ff3b30":"#5a1016");
+  const two=String(prog).padStart(2,"0");
+  seg.textContent=typed||two;seg.setAttribute("fill","#ff3b30");lcd.textContent=two;
+  pname.textContent=(prog<25?"Factory":"User")+" program "+two}
+const say=t=>readout.textContent=t;
+function told(key){
+  const [where,param,cc]=control(key);
+  if(!cc)return say(where+" "+param+(param==="Level"?": no MIDI control, set it on the unit.":": not on the "+kit+" kit."));
+  const v=val[cc];
+  say(where+" · "+param+" · "+(cc===7?"volume "+Math.round(v/127*100)+"%":words(param,v))+" · CC "+cc)}
+function program(n){prog=(n+40)%40;typed="";paint();say(pname.textContent+" (program change sent).")}
+pdown.onclick=()=>program(prog-1);pup.onclick=()=>program(prog+1);
+for(const k of face.querySelectorAll("[data-k]"))k.onpointerdown=e=>{
+  const [,,cc]=control(k.dataset.k);told(k.dataset.k);if(!cc)return;
+  const y=e.clientY, v0=val[cc];k.setPointerCapture(e.pointerId);
+  k.onpointermove=m=>{val[cc]=Math.max(0,Math.min(127,Math.round(v0+y-m.clientY)));paint();told(k.dataset.k)};
+  k.onpointerup=k.onpointercancel=()=>{k.onpointermove=null;sounds_()}};
+for(const s of face.querySelectorAll("[data-s]"))s.onclick=()=>{
+  const id=s.dataset.s;
+  if(id==="write")return say("The Write switch can only be moved on the unit, and the page can’t read it.");
+  at[id]=(at[id]+1)%+s.dataset.ways;
+  const sec=id==="conga"?"cg":id, found=titleOf(sec);
+  if(found&&soundOf(sec))pick[kit+found[0]]=soundOf(sec)[1];
+  paint();sounds_();say("Selected: "+WAYS[id][at[id]])};
+for(const b of face.querySelectorAll("[data-b]"))b.onclick=()=>{
+  const id=b.dataset.b;
+  if(id==="808"||id==="909"){kit=+id;sounds_();paint();return say(id+" kit")}
+  if(id==="−")return program(prog-1);
+  if(id==="+")return program(prog+1);
+  if(/^[0-9]$/.test(id)){typed+=id;if(typed.length===2)return program(+typed);paint();return say("Program "+typed+"_")}
+  if(id==="audition")return say("Audition plays the drum you last touched.");
+  say("Mode can only be used on the unit.")};
+["Bass","Snare","Rim","Clap","Closed hat","Open hat","Low tom","Mid tom","High tom","Crash","Ride"].forEach(n=>{const b=document.createElement("button");b.textContent=n;pads.append(b)});
+sounds_();paint();show(location.hash.slice(1)||"Firmware");
+</script>
+<script>
+/*PATCH-START*/const PATCH={"stock":{"5a026df5a747447f3b9d65162ace9ef97a04092229fd0979598f335d134c3d7c":"1.2","3b5f864fd2138f09d5a0e890387760eddea7bed9336a2786b20335b5cc67a992":"1.3"},"to13":[[218,25],[229,25],[239,25],[3977,13],[3982,13],[13943,254]],"runs":[[3977,"0e"],[3982,"0e"],[12207,"7dc8"],[12216,"7e60"],[12970,"f77dc2"],[22822,"f67d9e00"],[32157,"fff1018a03f6592af17d8a16568b8667f886f160860c568b7a67077a477a6f807af4f659554b7a568677f42f7a37478a6e8b8a567a86670f86f900861cf901861e567a8767f087f9a0871df9d0872af1028611568a74f67dff568a73f67dff568a72497af4f659415672705673713870368a497289ee4973f4f90286312e730cf77e575674a8568aa7f67e3ff9038624f77e575674a85675a7f70e135700a8568aa7f70e1367f07a6f027af67e0f568a74f67dff568a75f67dff5673a85672a7f60e002f7a2e567a764b7a56768767f087567686670f86f980871cf9908739f9c08735f102866df9b0871ef9a08723f9d0871ff4f6597df77ef2"],[32408,"0e86f77f23570086f77f23f67eeb5672705673713870fdf77f14f67eebf1038638f77f145672705673713a7056768767f087f9c0870f3786f77f23e74174f10074f4f67eeb318600fef77f23e74174f10074f257f786f7584cf457067533377f318600fef7584ce74175f10075f256768647866707866f7086f6584cf77ef2567386f77f23567286f67f235686874786670f86f7584c670f87568786f6584cf0002029027d"]],"sha256":"fbc18670a9af40bf72161a25b87738535a50854afb56eae47c97e0d86f510d54"};/*PATCH-END*/
+const hex=async b=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",b))].map(x=>x.toString(16).padStart(2,"0")).join("");
+let made=0;
+async function make(){
+  const turn=++made, file=stock.files[0];
+  dl.hidden=true; dl.removeAttribute("href");
+  if(!file)return;
+  const say=t=>{if(turn===made)result.textContent=t};
+  try{
+    if(file.size!==32768)return say("Not used: the file is "+file.size+" bytes. Read the old chip as a 27C256, which gives 32768.");
+    const rom=new Uint8Array(await file.arrayBuffer()), version=PATCH.stock[await hex(rom)];
+    if(!version)return say("Not used: this is not a known 1.2 or 1.3 program. Read the chip again; a 32-pin chip is the sounds, not the program.");
+    if(version==="1.2")for(const [at,v] of PATCH.to13)rom[at]=v;
+    for(const [at,h] of PATCH.runs)for(let i=0;i<h.length;i+=2)rom[at+i/2]=parseInt(h.slice(i,i+2),16);
+    if(await hex(rom)!==PATCH.sha256)return say("Stopped: the result is not the expected 1.4 image. Do not burn anything.");
+    if(turn!==made)return;
+    const copies=+chip.value, name="drumstation-1.4-"+(copies===2?"27C512":"27C256")+".bin";
+    URL.revokeObjectURL(dl.dataset.url||"");
+    dl.href=dl.dataset.url=URL.createObjectURL(new Blob(Array(copies).fill(rom)));
+    dl.download=name; dl.textContent="Download "+name+" ("+32*copies+" KB)"; dl.hidden=false;
+    say("Your file is "+version+". The 1.4 image is ready and checked.");
+  }catch(e){say("Could not make the image: "+e.message)}
+}
+stock.onchange=chip.onchange=make;
+
+// The check: ping (60) and peek program (64), nothing else. Peeks go out only after the unit has said it is 1.4.
+const HEAD=[0xF0,0x00,0x20,0x29,0x02,0x7D];
+let access,waiting;
+const heard=e=>{const d=[...e.data];
+  if(waiting&&HEAD.every((b,i)=>d[i]===b)&&d[6]===waiting.cmd+16&&d[d.length-1]===0xF7)waiting.done(d.slice(7,-1))};
+function ask(out,cmd,...data){
+  return new Promise((ok,no)=>{
+    const t=setTimeout(()=>{waiting=null;no(new Error("The unit did not answer."))},2000);
+    waiting={cmd,done:body=>{clearTimeout(t);waiting=null;
+      if(body.length%2||body.some(n=>n>15))return no(new Error("A reply arrived damaged."));
+      ok(Uint8Array.from({length:body.length/2},(_,i)=>body[2*i]<<4|body[2*i+1]))}};
+    try{out.send([...HEAD,cmd,...data.flatMap(b=>[b>>4,b&15]),0xF7])}catch(e){clearTimeout(t);waiting=null;no(e)}});
+}
+function fill(){
+  for(const [box,map] of [[mout,access.outputs],[min,access.inputs]]){
+    const was=box.value;box.textContent="";box.add(new Option("choose a port",""));
+    for(const p of map.values())box.add(new Option(p.name,p.id));
+    box.value=map.has(was)?was:""}
+}
+midiOn.onclick=async()=>{
+  if(!navigator.requestMIDIAccess){checked.textContent="This browser has no MIDI. Use Chrome or Edge.";return}
+  try{access=await navigator.requestMIDIAccess({sysex:true})}
+  catch(e){checked.textContent="MIDI was not allowed: "+e.message;return}
+  access.onstatechange=fill;fill();ports.hidden=false;midiOn.hidden=true;checked.textContent="Choose both ports."};
+check.onclick=async()=>{
+  const out=access.outputs.get(mout.value), inp=access.inputs.get(min.value);
+  if(!out||!inp){checked.textContent="Choose both ports.";return}
+  check.disabled=mout.disabled=min.disabled=true;
+  try{
+    await inp.open();await out.open();inp.onmidimessage=heard;
+    checked.textContent="Asking the unit…";
+    const [version,patch]=await ask(out,0x60);
+    if(version!==14||patch!==0){checked.textContent="Not firmware 1.4: the unit says version "+version+", patch "+patch+". Stopped.";return}
+    const rom=new Uint8Array(32768);
+    for(let at=0;at<32768;at+=256){
+      const got=await ask(out,0x64,at>>8,at&255,0);
+      if(got.length!==258||(got[0]<<8|got[1])!==at)throw new Error("A reply was short or out of place.");
+      rom.set(got.subarray(2),at);
+      checked.textContent="Firmware 1.4 answers. Reading the chip: "+Math.round((at+256)/327.68)+"%"}
+    checked.textContent=await hex(rom)===PATCH.sha256?"Pass: firmware 1.4 is on, and the whole chip matches.":"What was read back differs from the tested 1.4 image. Check once more; if it still differs, refit the old chip.";
+  }catch(e){checked.textContent=e.message+" Nothing on the unit was changed."}
+  finally{inp.onmidimessage=null;check.disabled=mout.disabled=min.disabled=false}
+};
+</script>
+</body></html>

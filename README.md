@@ -1,0 +1,32 @@
+# dstatdsp: firmware 1.4 for the Novation Drum Station
+
+**Preview. Not yet tried on a unit. Use at your own risk.**
+
+Page: <https://dstatdsp.jamtronix.com>. Its Firmware tab makes the image from your own chip, gives the steps to fit
+it, and checks it over MIDI. The other tabs are a mock-up.
+
+Firmware 1.4 is a change to the 1.2 or 1.3 program: a small SysEx monitor (ping, peek, poke, call, program-ROM read,
+DSP memory write) over the end of the built-in demo song. `patch/build.py` is its source and holds no Novation image.
+
+    python patch/build.py your-old-chip.bin drumstation-1.4.bin
+
+## Messages
+
+`F0 00 20 29 02 7D <command> <data as two nibbles per byte, high first> F7`. Replies have command + 0x10.
+
+| Command | Data | Does | Reply data |
+|---|---|---|---|
+| `60` | none | ping | version, patch level (`0E 00` = 1.4) |
+| `61` | address, count (0 = 256) | read data memory | address, bytes |
+| `62` | address, bytes | write data memory | address after the last byte |
+| `63` | address | call a routine | address |
+| `64` | address, count | read program ROM | address, bytes |
+| `65` | address, words | write DSP memory (address bit 14: data, 2 bytes a word; else program, 3) | address after the last word |
+
+Addresses are two bytes, high first. Wait for each reply before sending the next message.
+`62`, `63` and `65` can crash the unit; switching off and on recovers it.
+
+## Credits
+
+See the page's Help tab. Not made or endorsed by Novation. Drum Station is Novation's name; TR-808 and TR-909 are
+Roland's.
