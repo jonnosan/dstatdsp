@@ -807,7 +807,9 @@ Knobs show what this page last sent or heard, not what the program holds, until 
 <p id="checked" role="status"></p></div>
 
 <div class="card"><h3>6. Listen</h3><ol>
-<li>Play a few drums on both kits, change program and turn a knob.</li>
+<li>Connect MIDI and choose both ports in step 5, then click these. Each row is one of the two kits; which is 808 and which 909 depends on the program.
+<div id="drums"></div><p id="played" role="status" class="dim">The page first asks the unit which channel it listens on.</p></li>
+<li>Change program and turn a knob on the unit, and play them again.</li>
 <li>Utility function 9 starts the demo. It should loop after about 34 bars. It also sends a bass part on MIDI channel 1 from the OUT.</li>
 </ol></div>
 
@@ -1026,5 +1028,31 @@ check.onclick=async()=>{
   }catch(e){checked.textContent=e.message+" Nothing on the unit was changed."}
   finally{inp.onmidimessage=null;check.disabled=mout.disabled=min.disabled=false}
 };
+
+// Drum buttons: ping, then read the receive channel (data 0x021E), then one note on it.
+const DRUMS=[["Kit 1",{Bass:36,Snare:38,Rim:37,Clap:39,"Closed hat":42,"Open hat":46,Tom:45,Crash:49}],
+  ["Kit 2",{Bass:24,Snare:26,Rim:25,Clap:27,"Closed hat":30,"Open hat":34,Tom:29,Crash:32}]];
+let playing=false;
+async function play(name,note){
+  const out=access&&access.outputs.get(mout.value), inp=access&&access.inputs.get(min.value);
+  if(!out||!inp){played.textContent="First connect MIDI and choose both ports, in step 5.";return}
+  if(playing||check.disabled)return;
+  playing=true;
+  try{
+    await inp.open();await out.open();inp.onmidimessage=heard;
+    const [version]=await ask(out,0x60);
+    if(version!==14)throw new Error("The unit is not on firmware 1.4.");
+    const got=await ask(out,0x61,0x02,0x1E,1), channel=got[2];
+    if(got.length!==3||got[0]!==0x02||got[1]!==0x1E||channel<1||channel>16)throw new Error("The unit gave no usable channel.");
+    out.send([0x90+channel-1,note,100]);
+    setTimeout(()=>out.send([0x80+channel-1,note,0]),200);
+    played.textContent="The unit listens on channel "+channel+". Sent "+name+" (note "+note+").";
+  }catch(e){played.textContent=e.message}
+  finally{inp.onmidimessage=null;playing=false}
+}
+for(const [kitName,notes] of DRUMS){
+  const row=document.createElement("p");row.className="row";row.append(kitName+": ");
+  for(const [name,note] of Object.entries(notes)){const b=document.createElement("button");b.textContent=name;b.onclick=()=>play(kitName+" "+name,note);row.append(b)}
+  drums.append(row)}
 </script>
 </body></html>
