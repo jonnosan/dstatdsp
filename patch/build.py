@@ -1,7 +1,7 @@
 """Make firmware 1.4 from a Drum Station 1.2 or 1.3 program EPROM: a SysEx monitor over the tail of the demo song.
 
-Off line: reads a ROM image, writes a new one. Protocol and RAM use: README.md in this folder.
-Usage: python build.py STOCK.bin OUT.bin
+Off line: reads a ROM image, writes a new one. The protocol is in the README.
+Usage: python build.py STOCK.bin OUT.bin [--27c512]     (the image twice over, for a 64 KB chip)
 """
 import hashlib
 import sys
@@ -447,9 +447,11 @@ def patch(stock):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) not in (3, 4) or sys.argv[3:] not in ([], ["--27c512"]):
+        sys.exit(__doc__)
     stock = open(sys.argv[1], "rb").read()
     rom, labels, size = patch(stock)
-    open(sys.argv[2], "wb").write(rom)
+    open(sys.argv[2], "wb").write(rom * (2 if sys.argv[3:] else 1))
     print("firmware 1.4" + (f"p{PATCH}" if PATCH else ""))
     print(f"monitor {size} bytes at {ORG:04X}-{ORG + size - 1:04X}, {END - ORG - size} spare")
     print("sha256", hashlib.sha256(rom).hexdigest())

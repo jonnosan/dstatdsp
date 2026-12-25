@@ -267,6 +267,8 @@ def check(path):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        sys.exit("usage: python asm.py SOURCE.asm     (prints address, word and source)")
     if sys.argv[1] == "--check":
         sys.exit(1 if check(sys.argv[2]) else 0)
     for pc, word, text in assemble(open(sys.argv[1]).read())[1]:

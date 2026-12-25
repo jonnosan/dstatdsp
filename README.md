@@ -1,19 +1,39 @@
-# dstatdsp: firmware 1.4 for the Novation Drum Station
+# dstatdsp: firmware 1.4 and a web editor for the Novation Drum Station
 
-**Preview. Burned and checked on one 1.3 unit; drums play over MIDI; the page's own untested parts are marked on it. Use at your own risk.**
+<https://dstatdsp.jamtronix.com>
 
-Page: <https://dstatdsp.jamtronix.com>. Its Firmware tab makes the image from your own chip, gives the steps to fit
-it, and checks it over MIDI. The other tabs play and edit the unit, follow it, save sounds and dumps, and load new bass drum
-waves and a ten-voice 606 kit of our own that runs on the sound chip; a demo unit does all of it with nothing connected.
+A new program chip for the Drum Station (OS 1.2 or 1.3) that lets a web page show the front panel and work its keys, and lets you
+load **your own sound programs into its DSP over MIDI**. The page has a demo unit, so you can try it with nothing connected.
 
-Firmware 1.4 is a change to the 1.2 or 1.3 program: a small SysEx monitor (ping, peek, poke, call, program-ROM read,
-DSP memory write) over the end of the built-in demo song. `patch/build.py` is its source and holds no Novation image.
+With the firmware on, the page can:
 
-    python patch/build.py your-old-chip.bin drumstation-1.4.bin
+- show the front panel live and work its keys
+- edit every sound that has a MIDI control, and save sounds and dumps as files
+- load new bass drum waves
+- load a ten-voice **606 style kit**, and a **speech synthesiser** that says what you type
+- load any sound chip program you write: see [`dsp/`](dsp/), with an SH-101 style synth as the worked demo
 
-## Messages
+Loaded programs last until you switch off. The stock drums are unchanged; only the built-in demo song is shorter.
 
-`F0 00 20 29 02 7D <command> <data as two nibbles per byte, high first> F7`. Replies have command + 0x10.
+| Read | For |
+|---|---|
+| [INSTALL.md](INSTALL.md) | making and fitting the chip, checking it, going back |
+| [MANUAL.md](MANUAL.md) | using the page and the loaded programs |
+| [dsp/](dsp/) | writing your own sound chip program |
+| [TESTED.md](TESTED.md) | what has been tried on a real unit and what hasn't |
+
+**You need to open the unit and change a socketed chip, at your own risk.** No firmware image is here: the page changes a
+copy of your own chip's contents, in your browser, and uploads nothing.
+
+## How the firmware works
+
+Firmware 1.4 is a small change to the 1.2 or 1.3 program: a SysEx monitor over the end of the built-in demo song.
+`patch/build.py` is its source.
+
+    python patch/build.py your-old-chip.bin drumstation-1.4p2.bin              (32 KB, for a 27C256)
+    python patch/build.py your-old-chip.bin drumstation-1.4p2.bin --27c512    (64 KB, for a 27C512)
+
+Messages are `F0 00 20 29 02 7D <command> <data as two nibbles per byte, high first> F7`. Replies have command + 0x10.
 
 | Command | Data | Does | Reply data |
 |---|---|---|---|
@@ -23,32 +43,22 @@ DSP memory write) over the end of the built-in demo song. `patch/build.py` is it
 | `63` | address | call a routine | address |
 | `64` | address, count | read program ROM | address, bytes |
 | `65` | address, words | write DSP memory (address bit 14: data, 2 bytes a word; else program, 3) | address after the last word |
-| `66` | row, column mask, flags | 1.4p1: hold panel keys; flags bit 0 AUDITION, bit 1 Write on Enable. Held until the next `66` | row, mask |
-| `67` | address, words | 1.4p1: write sound chip memory, no reply. `0066`-`0067` keep a running check | none |
+| `66` | row, column mask, flags | from 1.4p1: hold panel keys; flags bit 0 AUDITION, bit 1 Write on Enable. Held until the next `66` | row, mask |
+| `67` | address, words | from 1.4p1: write DSP memory, no reply. Data memory `0066`-`0067` keep a running check | none |
 
 Addresses are two bytes, high first. Wait for each reply before sending the next message.
 `62`, `63` and `65` can crash the unit; switching off and on recovers it.
 
+From 1.4p2, each note, controller and pitch bend on the unit's channel is also written to a word of the sound chip's
+data memory, for a program of yours to play: see [`dsp/`](dsp/).
+
 ## Credits
 
-See the page's Help tab. Not made or endorsed by Novation. Drum Station is Novation's name; TR-808 and TR-909 are
+Made by Jonno. Worked out with [drumstation-emulator](https://github.com/amorgan101010/drumstation-emulator) by Aileen
+Morgan (GPL-3.0-or-later), the [MAME](https://github.com/mamedev/mame) Drum Station driver and CPU cores (BSD-3-Clause
+and GPL-2.0-or-later) and [modem-dsp-emu](https://github.com/cryan209/modem-dsp-emu); none of their code is used here,
+except that the assembler's syntax and encodings come from MAME's disassembler (`dsp/MAME-LICENSE.txt`). Speech looks
+words up in the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict) (BSD-2-Clause, `CMUDICT-LICENSE.txt`).
+
+MIT licence. Not made or endorsed by Novation. Drum Station is Novation's name; TR-606, TR-808, TR-909 and SH-101 are
 Roland's.
-
-The page’s speech mode uses the CMU Pronouncing Dictionary (BSD-2-Clause, `CMUDICT-LICENSE.txt`).
-
-## Writing your own sound chip program
-
-[`dsp/`](dsp/) has a guide, the assembler, a first program and an SH-101 style synth as the worked demo.
-
-## Notes for a sound chip program (1.4p2)
-
-Each message on the unit’s channel is also written to one word of the sound chip’s data memory. A program writes `FFFF`
-when it has taken one.
-
-| Word | Message | Value |
-|---|---|---|
-| `3DE0` | note on and off, every note number | note × 256 + velocity (0 = off) |
-| `3DE1` | controller | number × 256 + value |
-| `3DE2` | pitch bend | high 7 bits × 256 + low 7 bits (`4000` = centre) |
-
-The unit’s AUDITION key arrives as a note too, and turning a knob arrives in `3DE1` as the controller it sends.

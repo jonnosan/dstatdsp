@@ -7,7 +7,9 @@ nothing is written to any memory chip.
 | File | What it is |
 |---|---|
 | `note.asm` | A first program, about 90 words: a sine that plays the note you hold |
-| `gen_sh101.py`, `sh101.asm`, `sh101.syx` | A bigger one: an SH-101 style synth. The Python script writes the assembler source |
+| `gen_sh101.py`, `sh101.asm`, `sh101.syx` | The worked demo: an SH-101 style synth. The Python script writes the assembler source |
+| `gen_606.py`, `kit606.asm`, `kit606.syx` | The page's 606 kit. It takes its hits from the stock voice slots, so level, pan and the outputs still work |
+| `gen_speech.py`, `speech.asm`, `speech.syx` | The page's speech mode, one phoneme a note |
 | `asm.py` | The assembler (Python 3, no packages) |
 | `tosyx.py` | Source to a `.syx` file you can send |
 
@@ -17,6 +19,15 @@ nothing is written to any memory chip.
 
 On the web page, open **Sound code**, choose the file under **Send a .syx file**, send it, and play notes on the unit's
 channel. **Back to the stock sounds** (or off and on) returns the drums.
+
+The bigger programs are written by scripts because a table or a repeated voice is easier in Python than by hand:
+
+    python gen_sh101.py sh101.asm
+    python tosyx.py sh101.asm sh101.syx
+
+The SH-101's controls are MIDI controllers, listed with their starting values under `CCS` in `gen_sh101.py`. Several
+are numbers the drums use too, so playing with them also changes the drum settings of the program you are on, until
+you choose a program again.
 
 ## How a program runs
 
@@ -64,7 +75,8 @@ have taken it, or compare it with the last value you saw.
 | `3DE2` | pitch bend | high 7 bits × 256 + low 7 bits (`4000` = centre) |
 
 The processor also acts on these messages itself, so a controller number the drums use will change a drum setting
-too. Numbers the drums don't use include 1-19, 32, 37, 42, 82, 87 and 92. CC 7 is the unit's volume.
+too. The drums use 20-119, and CC 7 is the unit's volume. That leaves 1-6 and 8-19 (0 and 120-127 have meanings of
+their own).
 
 ## The assembler
 

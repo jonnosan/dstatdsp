@@ -35,6 +35,8 @@ def syx(words):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        sys.exit("usage: python tosyx.py SOURCE.asm OUT.syx")
     words, _ = asm.assemble(open(sys.argv[1], encoding="utf-8").read())
     data = syx(words)
     open(sys.argv[2], "wb").write(data)
