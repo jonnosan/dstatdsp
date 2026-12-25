@@ -910,7 +910,7 @@ Changes are to the sound being played; to keep them, store the program with WRIT
 <tr><th>No unit</th><td>Press “Demo unit”. Everything can be tried except checking a real chip. Its sounds are rough imitations, and it does not run sound chip programs of your own.</td></tr>
 <tr><th>With your unit</th><td>Chrome or Edge (Firefox untested). Interface OUT to the unit’s IN, unit’s OUT to interface IN. Press “Your unit…”, allow MIDI, choose both ports.</td></tr>
 <tr><th>First three things</th><td>Play a drum. Change the program. Turn a knob on the unit and watch the panel.</td></tr></table></div>
-<div class="card"><h2>Controls</h2><p>Drag a knob up or down, by mouse or touch; arrow keys when it has focus. Click a switch to move it on. Tab moves between the controls, Enter presses one. A dimmed control says why when you touch it. Keys Z to comma play drums. With 1.4p2 the panel’s keys press the unit’s keys; shift-click AUDITION to hold it down, then press 0 for the auto trigger (shift-click again to let go). The Write switch here can set Enable, never override the unit’s own switch to Protect.</p></div>
+<div class="card"><h2>Controls</h2><p>Drag a knob up or down, by mouse or touch; arrow keys when it has focus. Click a switch to move it on. Tab moves between the controls, Enter presses one. A dimmed control says why when you touch it. Keys Z to comma play drums. Audition plays the drum whose knob you turned last, here or on the unit. With 1.4p2 the panel’s keys press the unit’s keys; shift-click AUDITION to hold it down, then press 0 for the auto trigger (shift-click again to let go). The Write switch here can set Enable, never override the unit’s own switch to Protect.</p></div>
 <div class="card"><h2>What differs from stock</h2><p>Notes, controllers, pitch bend and knob turns also reach the sound chip, for a sound chip program of your own to play. 1.4p2 adds a way for the page to read and write the unit’s memory, press its keys and load sound data, over SysEx a stock unit ignores. The demo song is shorter. Everything else is the same.</p></div>
 <div class="card"><h2>Firmware</h2><p>Install, check, go back: the <a href="#Firmware" data-go="Firmware">Firmware</a> tab. The build in your unit is shown at the top of the page. Page version: <span id="pagever"></span>.</p></div>
 <div class="card"><h2>Limits</h2><ul><li>Level knobs have no MIDI control.</li><li>The unit’s own Write switch wins: the page can turn Write on, but can’t protect a unit set to Enable.</li>
@@ -1466,7 +1466,7 @@ function makeDemo(stock) {
     get sounding() { return !!(speaking || plain) },
     // What a person at the unit would do.
     moveSwitches(a, b) { ram[0x9C] = a; ram[0xFD] = b },
-    turnKnob(cc, value) { setControl(ram.subarray(0x100, 0x100 + BUFFER), cc, value); ram[0x6F] = 0; later([0xB0 + ram[0x21E] - 1, cc, value]) },
+    turnKnob(cc, value) { setControl(ram.subarray(0x100, 0x100 + BUFFER), cc, value); const [kit, sound] = drumOf(cc); ram[0x6F] = kit === 909 ? Object.keys(ON_GM).indexOf(sound) : 11 + ["BD", "SD", "Low", "Mid", "High", "Rim", "Clap", "Cowbell", "Closed", "Open", "Crash"].indexOf(sound); show(); later([0xB0 + ram[0x21E] - 1, cc, value]) },
     pickProgram(p) { load(p); show(); later([0xC0 + ram[0x21E] - 1, p]) },
     saveOnUnit() { later([0xF0, 0x00, 0x20, 0x29, 0x02, 0x01, 0x22, ...nib([...ram.slice(0x100, 0x100 + BUFFER)]), 0xF7], 50) },
   };
@@ -1520,7 +1520,7 @@ const hasKeys = () => has14() && S.fw.patch >= 1;
 async function hello() {
   forgetSpeech();                           // another unit, or this one again: what it has loaded is unknown
   before606 = null;
-  S.fw = null; S.buffer = null; S.volume = undefined; S.misses = 0; S.seg = S.led = S.lastDrum = null; S.sw = {}; S.hold = false; if (!S.stuck) { S.write = false; at.write = 0 } S.typed = "";
+  S.fw = null; S.buffer = null; S.volume = undefined; S.misses = 0; S.seg = S.led = S.lastDrum = null; S.touched = null; S.sw = {}; S.hold = false; if (!S.stuck) { S.write = false; at.write = 0 } S.typed = "";
   try { S.fw = await unit.ping(1200); if (S.stuck) await letGo(); else unit.keysUp(); await refresh(true) } catch (e) { say(e.message) }
   showStatus(); paint(); soundsView();
 }
@@ -1580,6 +1580,7 @@ async function refresh(all) {
   S.kitBit = kit;
   // The unit's drum selection says which kit it is on: 0-10 the 909, 11-21 the 808.
   if (all || S.drum !== S.lastDrum) S.kit = S.drum >= 11 ? 808 : 909;
+  if (S.lastDrum !== null && S.drum !== S.lastDrum) S.touched = null;      // chosen on the unit since
   S.lastDrum = S.drum;
   S.seg = await unit.peek(0x237, 2, "poll");
   S.led = (await unit.peek(0x8F, 1, "poll"))[0];
@@ -1613,6 +1614,7 @@ const pollSoon = () => { clearTimeout(soon); soon = setTimeout(poll, 250) };
 unit.onmessage = m => {
   const kind = m[0] & 0xF0;
   if (kind === 0xB0) {
+    if (Date.now() - S.heardAt > 500) S.touched = null;      // a hand on the unit, not our own change coming back
     if (S.buffer && CCMAP[m[1]]) { setControl(S.buffer, m[1], m[2]); paint(); soundsView(); say("Turned on the unit: " + named(m[1]) + ".") }
     pollSoon();
   } else if (kind === 0xC0) { S.prog = m[1]; paint(); say("Program " + m[1] + " chosen on the unit."); pollSoon() }
@@ -1628,10 +1630,16 @@ function named(cc) {
 const waiting = new Map();
 let pumping = false;
 // Controller values go out at most one every 35 ms (sent back to back, the unit drops some); the newest value wins.
+// The drum a controller belongs to: [kit, sound].
+function drumOf(cc) {
+  for (const kit of [909, 808]) for (const [, list] of KIT[kit]) for (const [sound, knobs] of Object.entries(list)) if (Object.values(knobs).includes(cc)) return [kit, sound];
+  return null;
+}
 function setValue(cc, value) {
   value = Math.max(0, Math.min(127, Math.round(value)));
   if (S.buffer && CCMAP[cc]) setControl(S.buffer, cc, value);
   if (cc === 7) S.volume = value;
+  if (!S.busy && drumOf(cc)) S.touched = drumOf(cc);
   S.heardAt = Date.now();
   if (!unit.isOpen) return;
   waiting.set(cc, value);
@@ -1665,7 +1673,14 @@ function play(note) {
 const PADS = [["Bass", "BD"], ["Snare", "SD"], ["Rim", "Rim"], ["Clap", "Clap"], ["Closed hat", "Closed"], ["Open hat", "Open"], ["Tom", "Mid"], ["Crash", "Crash"]];
 const padNote = (sound, kit = S.kit) => noteFor(sound, kit, S.kitBit);
 // AUDITION on the unit plays the drum last edited there, hard. The page sends that drum's note itself.
+// The unit counts only its own knobs for that, not a control sent over MIDI, so a knob turned here is remembered here.
 async function audition() {
+  if (S.touched && unit.isOpen) {
+    if (locked()) return;
+    const [kit, sound] = S.touched;
+    unit.note(S.channel, noteFor(sound, kit, S.kitBit), 127);
+    return say(`Audition: the ${kit}’s ${{ BD: "bass drum", SD: "snare", Low: "low tom", Mid: "mid tom", High: "high tom", Closed: "closed hi-hat", Open: "open hi-hat" }[sound] || sound.toLowerCase()}, the last knob turned here.`);
+  }
   if (hasKeys()) return tap("audition");
   if (!has14()) return play(padNote("BD"));
   try {
@@ -1879,7 +1894,7 @@ function writeSwitch() {
 addEventListener("pagehide", () => { partWith() });
 for (const b of face.querySelectorAll("[data-b]")) b.onclick = e => {
   const id = b.dataset.b;
-  if (hasKeys()) return id === "audition" && e.shiftKey ? holdAudition() : tap(id);
+  if (hasKeys()) return id === "audition" && e.shiftKey ? holdAudition() : id === "audition" ? audition() : tap(id);
   if (id === "808" || id === "909") return setKit(+id);
   if (id === "−") return program(S.prog - 1);
   if (id === "+") return program(S.prog + 1);
