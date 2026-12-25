@@ -17,12 +17,14 @@ DSP memory write) over the end of the built-in demo song. `patch/build.py` is it
 
 | Command | Data | Does | Reply data |
 |---|---|---|---|
-| `60` | none | ping | version, patch level (`0E 00` = 1.4) |
+| `60` | none | ping | version, patch level (`0E 01` = 1.4p1) |
 | `61` | address, count (0 = 256) | read data memory | address, bytes |
 | `62` | address, bytes | write data memory | address after the last byte |
 | `63` | address | call a routine | address |
 | `64` | address, count | read program ROM | address, bytes |
 | `65` | address, words | write DSP memory (address bit 14: data, 2 bytes a word; else program, 3) | address after the last word |
+| `66` | row, column mask, flags | 1.4p1: hold panel keys; flags bit 0 AUDITION, bit 1 Write on Enable. Held until the next `66` | row, mask |
+| `67` | address, words | 1.4p1: write sound chip memory, no reply. `0066`-`0067` keep a running check | none |
 
 Addresses are two bytes, high first. Wait for each reply before sending the next message.
 `62`, `63` and `65` can crash the unit; switching off and on recovers it.

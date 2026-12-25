@@ -10,7 +10,7 @@ CUT = 0x7D9D       # an event boundary before bar 35 of the demo: the loop mark 
 ORG = CUT + 1      # monitor code and table
 END = 0x8000
 VERSION = 14       # firmware 1.4: what ping answers, and what AUDITION held at power-on shows (13 on 1.3)
-PATCH = 0          # later builds are 1.4p1, 1.4p2...: still 1.4 (the display, VERSION), ping tells them apart
+PATCH = 1          # later builds are 1.4p1, 1.4p2...: still 1.4 (the display, VERSION), ping tells them apart
 
 # The two program images this patches, by SHA-256. 1.2 is first given 1.3's changes, so both make the same 1.4.
 STOCK = {
@@ -33,8 +33,18 @@ DSP_DATA = 0x0E13  # stock: IDMA data word from (A8):(A7)
 
 # Direct-page bytes that the disassembly never names and the emulator never saw touched
 LO, HI, S1, S2, SAVED = 0x72, 0x73, 0x74, 0x75, 0x76
+# Virtual keys, held until the next key message (boot clears these): the keypad row's scan value (E0 D0 B0 70), the
+# columns held in it (bits 0-3), and flags (bit 0 AUDITION, bit 1 the WRITE switch on Enable).
+VROW, VMASK, VFLAG = 0x93, 0x94, 0x95
+# Panel keys as (row scan value, column), for command 66. Mapped in the emulator.
+KEYS = {name: (row, column) for column, names in enumerate((("909", "808", None, "mode"), ("9", "-", "0", "+"), ("1", "2", "3", "4"),
+        ("5", "6", "7", "8"))) for row, name in zip((0xE0, 0xD0, 0xB0, 0x70), names) if name}
+# A running check of the sound writes taken in (65 and 67), for the sender to read with 61 and clear with 62:
+# SUM += each byte, address included, SUM2 += SUM, both mod 256. It covers what the CPU received, not what the DSP holds.
+# Not B4 upwards: stock keeps its list of voices to steal there, and it grows.
+SUM, SUM2 = 0x66, 0x67
 # (7A) while one of our messages arrives: 80 | op << 4 | phase. Phase 0, 1 = address, 2 on = data.
-PING, PEEK, POKE, CALL, PEEKP, DSP = (0x80 | n << 4 for n in range(6))
+PING, PEEK, POKE, CALL, PEEKP, DSP, KEY, DSPQ = (0x80 | n << 4 for n in range(8))
 
 
 class Asm:
@@ -145,6 +155,14 @@ def monitor():
     a.bit7_clear(0x7A, "stock_pair")
     a.swap(0x8A)
     a.or_(0x8A, 0x8B)                  # (8A) = the byte
+    a.mov(0x87, 0x7A)
+    a.andi(0x87, 0xF0)
+    a.beq(0x87, DSP, "summed")
+    a.bne(0x87, DSPQ, "unsummed")
+    a.label("summed")
+    a.emit(0x87, 0x7A, 0x8A, SUM)      # clr cf; addc (SUM),(8A)
+    a.emit(0x87, 0x7A, SUM, SUM2)      # clr cf; addc (SUM2),(SUM)
+    a.label("unsummed")
     a.mov(0x86, 0x7A)
     a.andi(0x86, 0x0F)
     a.beq(0x86, 0, "addr_hi")
@@ -153,6 +171,7 @@ def monitor():
     a.andi(0x87, 0xF0)
     a.beq(0x87, POKE, "poke")
     a.beq(0x87, DSP, "dsp")
+    a.beq(0x87, DSPQ, "dsp")
     a.bne(0x86, 2, "done")             # peeks: one count byte, anything after it is ignored
     a.mov(S1, 0x8A)
     a.br("next")
@@ -222,6 +241,7 @@ def monitor():
     a.beq(0x87, PING, "ping")
     a.beq(0x87, PEEK, "want_peek")
     a.beq(0x87, PEEKP, "want_peek")
+    a.beq(0x87, KEY, "key")
     a.bne(0x86, 2, "out")              # no address, or part of a DSP word left over: no reply
     a.beq(0x87, CALL, "do_call")
     a.beq(0x87, POKE, "ack")
@@ -244,6 +264,12 @@ def monitor():
     a.label("ack")
     a.call("head")
     a.br("tail")
+    a.label("key")
+    a.bne(0x86, 3, "out")              # no flags byte
+    a.mov(VROW, HI)
+    a.mov(VMASK, LO)
+    a.mov(VFLAG, S1)
+    a.br("ack")
     a.label("want_peek")
     a.bne(0x86, 3, "out")              # no count
     a.call("head")
@@ -304,6 +330,33 @@ def monitor():
     a.mov(0x86, 0x87)
     a.br(SEND)
 
+    # Hooks in the stock key reading. Each keeps what stock did and adds the virtual key.
+    a.label("keyrow")                  # end of the matrix read: (86) holds the four columns, low = pressed
+    a.emit(0xDF)                       # xp = yp, the variable that holds this row's scan value
+    a.load(0x87)
+    a.emit(0x62, VROW, 0x87)           # cmp (87),(VROW)
+    a._rel("row_done", 0x8A)           # bnz
+    a.emit(0x6B, 0x0F, 0x86)           # xor (86),0F
+    a.or_(0x86, VMASK)
+    a.emit(0x6B, 0x0F, 0x86)
+    a.label("row_done")
+    a.store(0x86)
+    a.ret()
+    a.label("audition")                # was: t1bz (02)4, pressed
+    a._rel("aud_pin", 0x28, VFLAG)
+    a.br(0x10C5)
+    a.label("aud_pin")
+    a._rel("aud_down", 0x2C, 0x02)
+    a.br(0x10BD)
+    a.label("aud_down")
+    a.br(0x10C5)
+    a.label("write")                   # the switch column that carries WRITE in bit 7
+    a.call(0x0D2A)
+    a._rel("write_done", 0x29, VFLAG)
+    a.ori(0x86, 0x80)
+    a.label("write_done")
+    a.ret()
+
     a.label("table")
     a.emit(0xF0, 0x00, 0x20, 0x29, 0x02, ID)
     return a
@@ -338,6 +391,9 @@ def patch(stock):
     hook(0x2FB7, 0xF7, "eox", bytes([0xF7, 0x59, 0x7D]))
     hook(0x32AA, 0xF7, "status", bytes([0x56, 0x86, 0x77]))
     hook(0x5926, 0xF6, "header", bytes([0xF1, 0x01, 0x8A, 0x2B]), b"\x00")
+    hook(0x0D55, 0xF6, "keyrow", bytes([0xDF, 0x36, 0x86, 0xF4]), b"\x00")
+    hook(0x10BA, 0xF6, "audition", bytes([0x2C, 0x02, 0x08]))
+    hook(0x4E97, 0xF7, "write", bytes([0xF7, 0x0D, 0x2A]))
     return bytes(rom), labels, len(code)
 
 

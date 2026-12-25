@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Drum Station 1.4: firmware and web panel </title>
+<title>Drum Station 1.4p1: firmware and web panel </title>
 <style>
 :root{--bg:#14161a;--card:#1d2026;--line:#333844;--text:#e8e6e1;--dim:#8b909b;--acc:#ff8a2a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif}
@@ -35,7 +35,7 @@ a{color:var(--acc)}input[type=range]{accent-color:var(--acc)}canvas{background:#
 #face svg{min-width:1200px}
 </style></head><body>
 <header>
-  <h1>Drum Station <span style="color:var(--acc)">1.4</span></h1>
+  <h1>Drum Station <span style="color:var(--acc)">1.4p1</span></h1>
   <div class="bar"><span class="dot" id="dot"></span><span id="status" role="status">Not connected</span>
     <button id="useDemo">Demo unit</button><button id="midiOn">Your unit…</button>
     <span id="ports" hidden><label>Out <select id="mout"></select></label> <label>In <select id="min"></select></label></span>
@@ -169,7 +169,22 @@ a{color:var(--acc)}input[type=range]{accent-color:var(--acc)}canvas{background:#
 </g>
 <rect x="1182" y="80" width="385" height="225" rx="8" fill="#09090b" />
 <rect x="1205" y="122" width="210" height="135" rx="0" fill="#4d0f12" />
-<text x="1310" y="232" font-size="130" fill="#6b181c" text-anchor="middle" font-weight="400" id="seg" font-family="monospace" font-style="italic">88</text>
+<g id="seg" transform="skewX(-6)" stroke="#5c171a" stroke-width="13" stroke-linecap="round">
+<line data-seg="0a" x1="1269" y1="138" x2="1307" y2="138"/>
+<line data-seg="0b" x1="1316" y1="147" x2="1316" y2="181.0"/>
+<line data-seg="0c" x1="1316" y1="199.0" x2="1316" y2="233"/>
+<line data-seg="0d" x1="1269" y1="242" x2="1307" y2="242"/>
+<line data-seg="0e" x1="1260" y1="199.0" x2="1260" y2="233"/>
+<line data-seg="0f" x1="1260" y1="147" x2="1260" y2="181.0"/>
+<line data-seg="0g" x1="1269" y1="190.0" x2="1307" y2="190.0"/>
+<line data-seg="1a" x1="1359" y1="138" x2="1397" y2="138"/>
+<line data-seg="1b" x1="1406" y1="147" x2="1406" y2="181.0"/>
+<line data-seg="1c" x1="1406" y1="199.0" x2="1406" y2="233"/>
+<line data-seg="1d" x1="1359" y1="242" x2="1397" y2="242"/>
+<line data-seg="1e" x1="1350" y1="199.0" x2="1350" y2="233"/>
+<line data-seg="1f" x1="1350" y1="147" x2="1350" y2="181.0"/>
+<line data-seg="1g" x1="1359" y1="190.0" x2="1397" y2="190.0"/>
+</g>
 <text x="1430" y="136" font-size="17" fill="#f2f2ee" text-anchor="start" font-weight="700" >PROGRAM</text>
 <circle cx="1542" cy="130" r="10" fill="#5a1016" data-l="PROGRAM"/>
 <text x="1430" y="172" font-size="17" fill="#f2f2ee" text-anchor="start" font-weight="700" >MIDI RX CH</text>
@@ -774,12 +789,12 @@ Changes are to the sound being played; to keep them, store the program with WRIT
 <section data-name="Firmware">
 <div class="card"><h2>Before you start</h2>
 <p><b>Is this for you?</b> A Novation Drum Station with OS <b>1.2 or 1.3</b>, with a socketed program chip. Not the D-Station, not the A-Station, not other versions. Stock firmware may show its version with AUDITION held at power-on; some units show none, and then the chip’s label is the guide.</p>
-<p><b>What you gain:</b> this page can read and follow the unit, and can load new sound data into it. <b>What you lose:</b> the built-in demo song is cut to 34 bars.</p>
+<p><b>What you gain:</b> this page can read and follow the unit, press its keys (and the Write switch), show its display and lamps, and load new sound data into it. <b>What you lose:</b> the built-in demo song is cut to 34 bars.</p>
 <p><b>Back up first.</b> Your programs live in a separate memory the new chip does not touch, but save them anyway: on the <a href="#Programs" data-go="Programs">Programs</a> tab, connect your unit, press “Listen for a dump”, then on the unit MODE → SAVE ALL. When the page says “all programs, complete”, press <b>Save what arrived</b> and check the file is on your disk. Stock firmware can do this.</p>
 <p><b>Risks:</b> static or a bent pin can damage a chip; a chip the wrong way round can be destroyed. The unit runs from an external power supply: unplug it before opening. Everything here is at your own risk.</p></div>
 
-<div class="card"><h2>Put firmware 1.4 on your Drum Station <span class="tag">done on one 1.3 unit</span></h2>
-<p>For a Drum Station with OS 1.2 or 1.3. It takes about half an hour. Your old chip is the way back: put it back and the unit is as it was. At your own risk. Tried on one 1.3 unit: the burn, the fit and the check over MIDI. Drums play over MIDI afterwards. Not yet tried: a 1.2 unit.</p>
+<div class="card"><h2>Put firmware 1.4p1 on your Drum Station <span class="tag">this build untested on a unit</span></h2>
+<p>For a Drum Station with OS 1.2 or 1.3. It takes about half an hour. Your old chip is the way back: put it back and the unit is as it was. At your own risk. The steps were done on one 1.3 unit with the build before this one (1.4); <b>1.4p1 itself has only been run in an emulator</b>. Not yet tried: a 1.2 unit. If you already have 1.4, do the same steps with your <b>original</b> chip’s file and a new or erased chip.</p>
 <h3>You need</h3>
 <ul>
 <li>A spare <b>27C256, W27C256 or SST27SF256</b> (a 27C512 or W27C512 also works). <b>Not a 28C256</b>: its pins differ. 150 ns or faster is a safe choice.</li>
@@ -801,7 +816,7 @@ Changes are to the sound being played; to keep them, store the program with WRIT
 <img src="board.jpg" alt="Inside a Drum Station 1.3: the 28-pin program chip, labelled DRUM V1.3, at the top left of the board" style="display:block;width:100%;max-width:700px;border-radius:8px">
 <p class="dim">Part of a 1.3 unit’s board: only the program chip is in this photo. It was taken from behind the unit, so it is turned right round compared with the diagram. The sample chip is at the far end of the board. Yours may be labelled or laid out differently: count 14 pins a side.</p></div>
 
-<div class="card"><h3>2. Make your 1.4 image</h3><ol>
+<div class="card"><h3>2. Make your 1.4p1 image</h3><ol>
 <li>Read the old chip in your programmer as a 27C256 and save the file. Read it twice: the two must be the same, and match the old-chip checksum below. Keep this file and the chip.</li>
 <li>Choose the chip you will burn:<br><select id="chip"><option value="1">27C256, W27C256, SST27SF256 (32 KB)</option><option value="2">27C512, W27C512 (64 KB, the image twice)</option></select></li>
 <li>Choose your file:<br><input type="file" id="stock"></li>
@@ -811,12 +826,12 @@ Changes are to the sound being played; to keep them, store the program with WRIT
 
 <div class="card"><h3>Expected checksums</h3>
 <p>Your programmer shows one of these after a read or a load. Compare it before you burn, and after verifying.</p>
-<p><b>Seeing <code>00B2FF7F</code> with a 27C512?</b> You have loaded the 32 KB image, leaving half the chip blank. Load the 64 KB one.</p>
+<p><b>A 27C512 showing <code>00B38632</code>?</b> You have loaded the 32 KB image, leaving half the chip blank. Load the 64 KB one.</p>
 <table>
 <tr><th>Old chip, 1.3 (32 KB)</th><td>CRC32 <code>37FAE871</code><br>Sum of bytes <code>003345B1</code> (16-bit: <code>45B1</code>)<br>SHA-256 <code>3b5f864fd2138f09d5a0e890387760eddea7bed9336a2786b20335b5cc67a992</code></td></tr>
 <tr><th>Old chip, 1.2 (32 KB)</th><td>CRC32 <code>AB9A8654</code><br>Sum of bytes <code>003345B9</code> (16-bit: <code>45B9</code>)<br>SHA-256 <code>5a026df5a747447f3b9d65162ace9ef97a04092229fd0979598f335d134c3d7c</code></td></tr>
-<tr><th>New 1.4 image, for a 27C256 (32 KB)</th><td>CRC32 <code>F34E4EB5</code><br>Sum of bytes <code>00337F7F</code> (16-bit: <code>7F7F</code>)<br>SHA-256 <code>fbc18670a9af40bf72161a25b87738535a50854afb56eae47c97e0d86f510d54</code></td></tr>
-<tr><th>New 1.4 image, for a 27C512 (64 KB)</th><td>CRC32 <code>A5C3F257</code><br>Sum of bytes <code>0066FEFE</code> (16-bit: <code>FEFE</code>)<br>SHA-256 <code>6a5b0347a4bd8104c2e545931878b9e0f99360352ee05cf26d75b1df42961ddf</code></td></tr>
+<tr><th>New 1.4p1 image, for a 27C256 (32 KB)</th><td>CRC32 <code>C8A14B00</code><br>Sum of bytes <code>00338632</code> (16-bit: <code>8632</code>)<br>SHA-256 <code>fdce3717f8584fb74d2961a79a6ca28a30362737281a54f4e9c57a8ce9c7a08e</code></td></tr>
+<tr><th>New 1.4p1 image, for a 27C512 (64 KB)</th><td>CRC32 <code>8FB4BCB1</code><br>Sum of bytes <code>00670C64</code> (16-bit: <code>0C64</code>)<br>SHA-256 <code>25039c71612611b9f97ecda5cdac45c465c5118ef3841e153f2e8bbfb4ff6036</code></td></tr>
 </table></div>
 
 <div class="card"><h3>3. Burn and fit</h3><ol>
@@ -834,12 +849,13 @@ Changes are to the sound being played; to keep them, store the program with WRIT
 </ol></div>
 
 <div class="card"><h3>5. Check over MIDI</h3>
-<p>Connect to your unit with the button at the top of the page, then press Check. It only reads: the firmware version, then the whole chip, compared with the tested 1.4 image. About 70 seconds.</p>
+<p>Connect to your unit with the button at the top of the page, then press Check. It only reads: the firmware version, then the whole chip, compared with the 1.4p1 image. About 70 seconds.</p>
 <p>While it reads, the unit’s display may flicker, with one digit solid and then the other. That is normal: it is busy sending.</p>
 <p><button id="check">Check the unit</button></p><p id="checked" role="status"></p></div>
 
 <div class="card"><h3>6. Listen</h3><ol>
-<li>Play the drums on the <a href="#Sounds" data-go="Sounds">Sounds</a> tab. Each kit answers its own notes.</li>
+<li>Play the drums on the <a href="#Sounds" data-go="Sounds">Sounds</a> tab.</li>
+<li>Click the number keys, + and − on the panel above: the unit should change program.</li>
 <li>Change program and turn a knob on the unit: the panel above should follow.</li>
 <li>Utility function 9 starts the demo. It should loop after about 34 bars. It also sends a bass part on MIDI channel 1 from the OUT.</li>
 </ol></div>
@@ -848,12 +864,12 @@ Changes are to the sound being played; to keep them, store the program with WRIT
 <p>The unit is exactly as before once the old chip is back. The new firmware writes nothing to the unit’s memory on its own, so your programs stay.</p>
 <ol><li><b>Sounds odd after loading sound data:</b> switch off and on. Loaded sound data is gone at power-off.</li>
 <li><b>Dark, garbled or stuck display:</b> switch off and unplug. Check the chip’s direction and every pin. Still wrong: refit the old chip.</li>
-<li><b>To remove 1.4:</b> unplug, lift the new chip, fit the old one with the notch the same way, power on.</li></ol></div>
+<li><b>To remove the new firmware:</b> unplug, lift the new chip, fit the old one with the notch the same way, power on.</li></ol></div>
 <div class="card"><h3>Nothing happens?</h3><table>
 <tr><th>Dark or garbled display</th><td>Power off. Notch direction, bent pin, chip type. Then try the old chip.</td></tr>
 <tr><th>“The unit did not answer”</th><td>Both MIDI cables, the right way round; the right ports; no other program using them.</td></tr>
-<tr><th>“Not firmware 1.4” or “differs”</th><td>Power off and refit the old chip.</td></tr>
-<tr><th>AUDITION does nothing</th><td>The key or its switch may be faulty: playing from this page does not use it.</td></tr>
+<tr><th>“Not this page’s image” or “differs”</th><td>Power off and refit the old chip.</td></tr>
+<tr><th>The unit’s AUDITION key does nothing</th><td>The key may be faulty. With 1.4p1 the AUDITION key on this page works without it.</td></tr>
 <tr><th>Going back</th><td>Power off and unplug, refit the old chip.</td></tr>
 </table></div>
 </section>
@@ -867,8 +883,8 @@ Changes are to the sound being played; to keep them, store the program with WRIT
 <tr><th>No unit</th><td>Press “Demo unit”. Everything works except checking a real chip.</td></tr>
 <tr><th>With your unit</th><td>Chrome or Edge (Firefox untested). Interface OUT to the unit’s IN, unit’s OUT to interface IN. Press “Your unit…”, allow MIDI, choose both ports.</td></tr>
 <tr><th>First three things</th><td>Play a drum. Change the program. Turn a knob on the unit and watch the panel.</td></tr></table></div>
-<div class="card"><h2>Controls</h2><p>Drag a knob up or down, by mouse or touch; arrow keys when it has focus. Click a switch to move it on. A dimmed control says why when you touch it. Keys Z to comma play drums.</p></div>
-<div class="card"><h2>What differs from stock</h2><p>1.4 adds a way for the page to read and write the unit’s memory and load sound data, over SysEx a stock unit ignores. The demo song is shorter. Everything else is the same.</p></div>
+<div class="card"><h2>Controls</h2><p>Drag a knob up or down, by mouse or touch; arrow keys when it has focus. Click a switch to move it on. A dimmed control says why when you touch it. Keys Z to comma play drums. With 1.4p1 the panel’s keys press the unit’s keys; shift-click AUDITION to hold it down, then press 0 for the auto trigger (shift-click again to let go). The Write switch here can set Enable, never override the unit’s own switch to Protect.</p></div>
+<div class="card"><h2>What differs from stock</h2><p>1.4p1 adds a way for the page to read and write the unit’s memory, press its keys and load sound data, over SysEx a stock unit ignores. The demo song is shorter. Everything else is the same.</p></div>
 <div class="card"><h2>Firmware</h2><p>Install, check, go back: the <a href="#Firmware" data-go="Firmware">Firmware</a> tab. The build in your unit is shown at the top of the page. Page version: <span id="pagever"></span>.</p></div>
 <div class="card"><h2>Limits</h2><ul><li>Level knobs have no MIDI control.</li><li>MODE and its functions, the WRITE switch and storing a program are done on the unit.</li>
 <li>Knobs on the unit send their movements; the page also re-reads the unit every second or two, so a change can take a moment.</li>
@@ -888,7 +904,7 @@ Changes are to the sound being played; to keep them, store the program with WRIT
 </main>
 <script>
 "use strict";
-/*PATCH-START*/const PATCH={"stock":{"5a026df5a747447f3b9d65162ace9ef97a04092229fd0979598f335d134c3d7c":"1.2","3b5f864fd2138f09d5a0e890387760eddea7bed9336a2786b20335b5cc67a992":"1.3"},"to13":[[218,25],[229,25],[239,25],[3977,13],[3982,13],[13943,254]],"runs":[[3977,"0e"],[3982,"0e"],[12207,"7dc8"],[12216,"7e60"],[12970,"f77dc2"],[22822,"f67d9e00"],[32157,"fff1018a03f6592af17d8a16568b8667f886f160860c568b7a67077a477a6f807af4f659554b7a568677f42f7a37478a6e8b8a567a86670f86f900861cf901861e567a8767f087f9a0871df9d0872af1028611568a74f67dff568a73f67dff568a72497af4f659415672705673713870368a497289ee4973f4f90286312e730cf77e575674a8568aa7f67e3ff9038624f77e575674a85675a7f70e135700a8568aa7f70e1367f07a6f027af67e0f568a74f67dff568a75f67dff5673a85672a7f60e002f7a2e567a764b7a56768767f087567686670f86f980871cf9908739f9c08735f102866df9b0871ef9a08723f9d0871ff4f6597df77ef2"],[32408,"0e86f77f23570086f77f23f67eeb5672705673713870fdf77f14f67eebf1038638f77f145672705673713a7056768767f087f9c0870f3786f77f23e74174f10074f4f67eeb318600fef77f23e74174f10074f257f786f7584cf457067533377f318600fef7584ce74175f10075f256768647866707866f7086f6584cf77ef2567386f77f23567286f67f235686874786670f86f7584c670f87568786f6584cf0002029027d"]],"sha256":"fbc18670a9af40bf72161a25b87738535a50854afb56eae47c97e0d86f510d54"};/*PATCH-END*/
+/*PATCH-START*/const PATCH={"stock":{"5a026df5a747447f3b9d65162ace9ef97a04092229fd0979598f335d134c3d7c":"1.2","3b5f864fd2138f09d5a0e890387760eddea7bed9336a2786b20335b5cc67a992":"1.3"},"patch":1,"keys":{"909":[224,0],"808":[208,0],"mode":[112,0],"9":[224,1],"-":[208,1],"0":[176,1],"+":[112,1],"1":[224,2],"2":[208,2],"3":[176,2],"4":[112,2],"5":[224,3],"6":[208,3],"7":[176,3],"8":[112,3]},"to13":[[218,25],[229,25],[239,25],[3977,13],[3982,13],[13943,254]],"runs":[[3413,"f67f6500"],[3977,"0e"],[3982,"0e"],[4282,"f67f79"],[12207,"7dc8"],[12216,"7e7a"],[12970,"f77dc2"],[20120,"7f88"],[22822,"f67d9e00"],[32157,"fff1018a03f6592af17d8a16568b8667f886f160860c568b7a67077a477a6f807af4f659554b7a568677f42f7a51478a6e8b8a567a8767f087f9d08704f1f08708877a8a66877a6667567a86670f86f9008620f9018622567a8767f087f9a08721f9d0872ef9f0872af1028611568a74f67e19568a73f67e19568a72497af4f659415672705673713870368a497289ee4973f4f90286312e730cf77e715674a8568aa7f67e59f9038624f77e715674a85675a7f70e135700a8568aa7f70e1367f07a6f027af67e29568a74f67e19568a75f67e195673a85672a7f60e002f7a32567a764b7a56768767f087567686670f86f9808720f990874df9c08749f9e08735f102867df9b0871ef9a08723f9d0871ff4f6597df77f20570e86f77f51570186f77f51f67f195672705673713870fdf77f42f67f19f1038648567393567294567495f67ecdf1038638f77f425672705673713a7056768767f087f9c0870f3786f77f51e74174f10074f4f67f19318600fef77f51e74174f10074f2"],[32538,"f786f7584cf457067533927f318600fef7584ce74175f10075f256768647866707866f7086f6584cf77f20567386f77f51567286f67f515686874786670f86f7584c670f87568786f6584cdf37876293878a096b0f866e94866b0f863686f4289503f610c52c0203f610bdf610c5f70d2a2995036f8086f4f0002029027d"]],"sha256":"fdce3717f8584fb74d2961a79a6ca28a30362737281a54f4e9c57a8ce9c7a08e"};/*PATCH-END*/
 
 const CCMAP={"20":[59,127,0,64,99],"21":[60,15,0,4,8],"22":[60,240,0,128,240],"23":[55,127,0,64,127],"24":[57,127,0,64,127],"25":[58,127,0,64,127],"26":[73,127,0,64,99],"27":[74,15,0,4,8],"28":[74,240,0,128,240],"29":[69,127,0,64,127],"30":[71,127,0,64,127],"31":[72,127,0,64,127],"33":[84,15,0,4,8],"34":[84,240,0,128,240],"35":[80,127,0,64,127],"36":[82,127,0,64,127],"38":[94,15,0,4,8],"39":[94,240,0,128,240],"40":[90,127,0,64,127],"41":[92,127,0,64,127],"43":[104,15,0,4,8],"44":[104,240,0,128,240],"45":[100,127,0,64,127],"46":[102,127,0,64,127],"47":[64,15,0,4,8],"48":[61,127,0,64,127],"49":[68,15,0,4,8],"50":[65,127,0,64,127],"51":[108,15,0,4,8],"52":[108,240,0,128,240],"53":[105,127,0,64,127],"54":[79,15,0,4,8],"55":[75,127,0,64,127],"56":[77,127,0,64,127],"57":[89,15,0,4,8],"58":[85,127,0,64,127],"59":[87,127,0,64,127],"60":[99,15,0,4,8],"61":[96,127,0,64,127],"62":[97,127,0,64,127],"63":[120,15,0,4,8],"64":[120,240,0,128,240],"65":[117,127,0,64,127],"66":[116,15,0,4,8],"67":[116,240,0,128,240],"68":[113,127,0,64,127],"69":[112,15,0,4,8],"70":[112,240,0,128,240],"71":[109,127,0,64,127],"72":[124,15,0,4,8],"73":[121,127,0,64,127],"74":[128,15,0,4,8],"75":[125,127,0,64,127],"76":[0,127,0,64,127],"77":[2,127,0,64,127],"78":[3,127,0,64,127],"79":[10,127,0,64,127],"80":[12,127,0,64,127],"81":[13,127,0,64,127],"83":[24,15,0,4,8],"84":[24,240,0,128,240],"85":[20,127,0,64,127],"86":[22,127,0,64,127],"88":[29,15,0,4,8],"89":[29,240,0,128,240],"90":[25,127,0,64,127],"91":[27,127,0,64,127],"93":[39,15,0,4,8],"94":[39,240,0,128,240],"95":[35,127,0,64,127],"96":[37,127,0,64,127],"97":[9,15,0,4,8],"98":[6,127,0,64,127],"99":[19,15,0,4,8],"100":[16,127,0,64,127],"101":[34,240,0,128,240],"102":[30,127,0,64,127],"103":[32,127,0,64,127],"104":[50,127,0,64,127],"105":[4,127,0,64,99],"106":[5,15,0,4,8],"107":[5,240,0,128,240],"108":[14,127,0,64,99],"109":[15,15,0,4,8],"110":[15,240,0,128,240],"111":[34,15,0,4,8],"112":[54,15,0,4,8],"113":[52,127,0,64,127],"114":[44,15,0,4,8],"115":[40,127,0,64,127],"116":[42,127,0,64,127],"117":[49,15,0,4,8],"118":[45,127,0,64,127],"119":[47,127,0,64,127]};
 // The controls and where each one sits in the unit's 140-byte edit buffer (data 0x0100). CC numbers are the manual's
@@ -981,7 +997,7 @@ function meaningOf(dir, m) {
     const cmd = m[6], d = unNib([...m].slice(7, -1)), at = d.length > 1 ? (d[0] * 256 + d[1]).toString(16).padStart(4, "0") : "";
     const names = { 0x60: "ping", 0x61: "read memory " + at, 0x62: "write memory " + at, 0x63: "call " + at, 0x64: "read program " + at,
       0x65: "write sound chip " + at, 0x70: "ping reply: version " + d[0] + " patch " + d[1], 0x71: "memory " + at, 0x72: "written to " + at,
-      0x73: "called " + at, 0x74: "program " + at, 0x75: "sound chip written to " + at };
+      0x73: "called " + at, 0x74: "program " + at, 0x75: "sound chip written to " + at, 0x66: d[1] || d[2] ? "panel key down (or Write enabled)" : "panel keys up", 0x67: "write sound chip " + at + ", no reply", 0x76: "keys taken" };
     return names[cmd] || "unknown";
   }
   const kind = m[0] & 0xF0, ch = (m[0] & 15) + 1;
@@ -996,12 +1012,12 @@ function meaningOf(dir, m) {
 class Unit {
   constructor() { this.inp = null; this.out = null; this.waiting = null; this.queue = Promise.resolve(); this.onmessage = null; this.demo = false }
   async open(inp, out, demo) {
-    this.close();
+    this.close(); this.patch = 0;
     this.inp = inp; this.out = out; this.demo = !!demo;
     await inp.open(); await out.open();
     inp.onmidimessage = e => this.heard([...e.data]);
   }
-  close() { if (this.inp) this.inp.onmidimessage = null; this.inp = this.out = null; this.waiting && this.waiting.fail(new Error("Disconnected.")) }
+  close() { try { this.keysUp() } catch {} if (this.inp) this.inp.onmidimessage = null; this.inp = this.out = null; this.waiting && this.waiting.fail(new Error("Disconnected.")) }
   get isOpen() { return !!this.out }
   heard(m) {
     if (m[0] === 0xF8 || m[0] === 0xFE) return;
@@ -1018,23 +1034,40 @@ class Unit {
     this.out.send(bytes);
   }
   // One command and its reply; commands queue behind each other.
-  ask(cmd, data = [], { group, wait = 1500, fits = () => true } = {}) {
-    const run = () => new Promise((resolve, reject) => {
+  ask(cmd, data = [], options) { return this.queued(() => this.exchange(cmd, data, options)) }
+  // One job at a time on the link; a job may make several exchanges.
+  queued(job) { const result = this.queue.then(job, job); this.queue = result.catch(() => {}); return result }
+  exchange(cmd, data = [], { group, wait = 1500, fits = () => true } = {}) {
+    return new Promise((resolve, reject) => {
       const timer = setTimeout(() => end(() => reject(new Error("The unit did not answer."))), wait);
       const end = then => { clearTimeout(timer); this.waiting = null; then() };
       this.waiting = { cmd: cmd + 0x10, group, fits, done: d => end(() => resolve(d)), fail: e => end(() => reject(e)) };
       try { this.send([...HEAD, cmd, ...nib(data), 0xF7], group) } catch (e) { end(() => reject(e)) }
     });
-    const result = this.queue.then(run, run);
-    this.queue = result.catch(() => {});
-    return result;
   }
-  async ping(wait) { const [version, patch] = await this.ask(0x60, [], { wait, fits: d => d.length === 2 }); return { version, patch } }
+  async ping(wait) { const [version, patch] = await this.ask(0x60, [], { wait, fits: d => d.length === 2 }); this.patch = version === 14 ? patch : 0; return { version, patch } }
+  // Panel keys (firmware 1.4p1). The unit holds what was last sent: a key ([row, column]) or none, AUDITION, and WRITE on Enable.
+  keyData(key, hold, write) { return [key ? key[0] : 0, key ? 1 << key[1] : 0, (hold ? 1 : 0) | (write ? 2 : 0)] }
+  key(key, hold, write) { const data = this.keyData(key, hold, write); return this.ask(0x66, data, { fits: d => d.length === 2 && d[0] === data[0] && d[1] === data[1] }) }
+  keysUp() { if (this.out && this.patch >= 1) this.send([...HEAD, 0x66, ...nib([0, 0, 0]), 0xF7]) }
   read(cmd, at, n, group) { return this.ask(cmd, [at >> 8, at & 255, n & 255], { group, fits: d => d.length === (n || 256) + 2 && d[0] * 256 + d[1] === at }).then(d => d.slice(2)) }
   peek(at, n, group) { return this.read(0x61, at, n, group) }
   program(at, n, group) { return this.read(0x64, at, n, group) }
   // Replace one 256-word table in the sound chip's data memory. Words are 16-bit.
+  // On 1.4p1 the writes get no reply, and a running check the unit keeps is compared at the end.
   async writeDsp(at, words, group = "sound chip write") {
+    if (this.patch >= 1) return this.queued(async () => {
+      await this.exchange(0x62, [0, 0x66, 0, 0], { fits: d => d.length === 2 && d[1] === 0x68 });
+      let one = 0, two = 0;
+      for (let k = 0; k < words.length; k += 64) {
+        const a = 0x4000 + at + k, data = words.slice(k, k + 64).flatMap(w => [(w >> 8) & 255, w & 255]);
+        for (const b of [a >> 8, a & 255, ...data]) { one = (one + b) & 255; two = (two + one) & 255 }
+        const m = [...HEAD, 0x67, ...nib([a >> 8, a & 255, ...data]), 0xF7];
+        this.send(m, group); await sleep(m.length / 3 + 20);
+      }
+      const [r1, r2] = (await this.exchange(0x61, [0, 0x66, 2], { fits: d => d.length === 4 && d[1] === 0x66 })).slice(2);
+      if (r1 !== one || r2 !== two) throw new Error("The unit did not receive all of it: send it again.");
+    });
     for (let k = 0; k < words.length; k += 64) {
       const a = 0x4000 + at + k;
       const part = words.slice(k, k + 64), end = a + part.length;
@@ -1067,14 +1100,39 @@ function makeDemo(stock) {
     programs.push(b);
   }
   dsp.set(wave("sine"), WAVE_AT);
-  function load(p) { ram[0x21D] = p; ram.set(programs[p], 0x100); ram[0x18B] = p % 2 ? 0 : 1 }
+  function load(p) { ram[0x21D] = p; ram.set(programs[p], 0x100); ram[0x18B] = p % 2 ? 0 : 1; ram[0x6F] = 0 }
   load(0); ram[0x21E] = 10; ram[0x6F] = 0;
-  const DEMO_NOTES = [[36, 38, 45, 45, 45, 37, 39, 42, 46, 49, 51], [24, 26, 29, 29, 29, 25, 27, 30, 34, 32, 32]];
+  const GM = [36, 40, 41, 47, 50, 37, 39, 42, 46, 49, 51], LOW = [24, 26, 28, 29, 31, 25, 27, 30, 34, 32, 33];
+  // Drums 0-10 are the 909, 11-21 the 808. The program's General MIDI bit says which sits at 36 and up.
+  const DEMO_NOTES = [[...GM, ...LOW], [...LOW, ...GM]];
+  // The display and lamps, as the unit keeps them: segment bits g f a b c d(7) e(5); lamps lit when the bit is low.
+  const DIGIT = [0xBE, 0x18, 0xAD, 0x9D, 0x1B, 0x97, 0xB7, 0x1E, 0xBF, 0x9F];
+  let typed = null, writeOn = false, down = false;
+  function show() {
+    const two = String(ram[0x21D]).padStart(2, "0");
+    ram[0x237] = DIGIT[typed ?? +two[0]]; ram[0x238] = typed === null ? DIGIT[+two[1]] : 0;
+    ram[0x8F] = 0xFF & ~(0x40 | (ram[0x6F] < 11 ? 0x01 : 0x80) | (writeOn ? 0x02 : 0));
+  }
+  function keys(row, mask, flags) {
+    writeOn = !!(flags & 2);
+    const key = Object.entries(PATCH.keys).find(([, [r, c]]) => r === row && mask === 1 << c);
+    if (key && !down) {
+      const id = key[0];
+      if (/^[0-9]$/.test(id)) {
+        if (typed === null) { if (+id < 4) typed = +id }
+        else { load(typed * 10 + +id); typed = null }
+      } else if (id === "+" || id === "-") { load((ram[0x21D] + (id === "+" ? 1 : 39)) % 40); typed = null }
+      else if (id === "808" || id === "909") ram[0x6F] = id === "808" ? 11 : 0;
+    }
+    down = !!key;
+    if (flags & 1 && !demo.auditioning) { const note = DEMO_NOTES[ram[0x18B] & 1 ? 0 : 1][ram[0x6F]]; demo.played.push(note); sound(note, 127) }
+    demo.auditioning = !!(flags & 1); show();
+  }
 
   function sound(note, velocity) {
     if (!window.AudioContext) return;
     audio ||= new AudioContext();
-    const second = [24, 25, 26, 27, 29, 30, 32, 34].includes(note), kitName = second ? 808 : 909;
+    const kitName = (note >= 36) === !!(ram[0x18B] & 1) ? 909 : 808;
     const buf = ram.slice(0x100, 0x100 + BUFFER), v = velocity / 127, now = audio.currentTime;
     const cards = KIT[kitName], get = (i, n, p, d) => { const c = cards[i][1][n]; return c && c[p] ? getControl(buf, c[p]) : d };
     const out = (pan) => { const g = audio.createGain(), p = audio.createStereoPanner(); p.pan.value = (pan - 64) / 64; g.connect(p).connect(audio.destination); return g };
@@ -1097,9 +1155,10 @@ function makeDemo(stock) {
       const g = out(pan); s.connect(g); decay(g, level, t); s.start(now); s.stop(now + t);
     };
     if (note === 36 || note === 24) {
+      // the 909 kick is the one that uses the wave in the sound chip
       const t = .15 + get(0, "BD", "Decay", 64) / 127;
-      tone(35 + get(0, "BD", "Tune", 64) / 3, .8, t, get(0, "BD", "Pan", 64), note === 36 ? dsp.slice(WAVE_AT, WAVE_AT + 256) : null);
-    } else if (note === 38 || note === 26) { tone(160 + get(1, "SD", "Tune", 64), .35, .15, get(1, "SD", "Pan", 64)); noise(1800, "highpass", .2 + get(1, "SD", "Snappy", 64) / 400, .22, get(1, "SD", "Pan", 64)) }
+      tone(35 + get(0, "BD", "Tune", 64) / 3, .8, t, get(0, "BD", "Pan", 64), kitName === 909 ? dsp.slice(WAVE_AT, WAVE_AT + 256) : null);
+    } else if (note === 38 || note === 40 || note === 26) { tone(160 + get(1, "SD", "Tune", 64), .35, .15, get(1, "SD", "Pan", 64)); noise(1800, "highpass", .2 + get(1, "SD", "Snappy", 64) / 400, .22, get(1, "SD", "Pan", 64)) }
     else if ([42, 30].includes(note)) noise(8000, "highpass", .25, .05, 64);
     else if ([46, 34].includes(note)) noise(7000, "highpass", .2, .4, 64);
     else if ([49, 32, 51].includes(note)) noise(5000, "highpass", .2, 1.2, 64);
@@ -1112,7 +1171,8 @@ function makeDemo(stock) {
     if (demo.stock) return;
     const cmd = m[6], d = unNib(m.slice(7, -1)), at = d[0] * 256 + d[1];
     const reply = bytes => later([...HEAD, cmd + 0x10, ...nib(bytes), 0xF7]);
-    if (cmd === 0x60) return reply([14, 0]);
+    if (cmd === 0x60) return reply([14, 1]);
+    if (cmd === 0x66) { if (d.length < 3) return; keys(d[0], d[1], d[2]); return reply([d[0], d[1]]) }
     if (d.length < 2) return;
     if (cmd === 0x61 || cmd === 0x64) {
       if (d.length < 3) return;
@@ -1122,10 +1182,11 @@ function makeDemo(stock) {
       return reply([d[0], d[1], ...Array.from({ length: n }, (_, i) => byte(i))]);
     }
     if (cmd === 0x62) { ram.set(d.slice(2), at); const end = at + d.length - 2; return reply([end >> 8, end & 255]) }
-    if (cmd === 0x65 && at & 0x4000) {
+    if (cmd === 0x65 || cmd === 0x67) for (const b of d) { ram[0x66] = (ram[0x66] + b) & 255; ram[0x67] = (ram[0x67] + ram[0x66]) & 255 }
+    if ((cmd === 0x65 || cmd === 0x67) && at & 0x4000) {
       let a = at & 0x3FFF;
       for (let i = 2; i + 1 < d.length; i += 2) dsp[a++] = d[i] * 256 + d[i + 1];
-      return reply([(0x4000 + a) >> 8, a & 255]);
+      return cmd === 0x65 && reply([(0x4000 + a) >> 8, a & 255]);
     }
   }
 
@@ -1137,16 +1198,17 @@ function makeDemo(stock) {
       if ((m[0] & 15) + 1 !== ram[0x21E]) return;
       if (kind === 0x90 && m[2]) { demo.played.push(m[1]); sound(m[1], m[2]) }
       else if (kind === 0xB0 && CCMAP[m[1]]) { const b = ram.subarray(0x100, 0x100 + BUFFER); setControl(b, m[1], m[2]) }
-      else if (kind === 0xC0 && m[1] < 40) load(m[1]);
+      else if (kind === 0xC0 && m[1] < 40) { load(m[1]); typed = null; show() }
     },
   };
   const demo = {
     inp, out, stock: !!stock, played: [], received: null, dsp, ram,
     // What a person at the unit would do.
     turnKnob(cc, value) { setControl(ram.subarray(0x100, 0x100 + BUFFER), cc, value); ram[0x6F] = 0; later([0xB0 + ram[0x21E] - 1, cc, value]) },
-    pickProgram(p) { load(p); later([0xC0 + ram[0x21E] - 1, p]) },
+    pickProgram(p) { load(p); show(); later([0xC0 + ram[0x21E] - 1, p]) },
     saveOnUnit() { later([0xF0, 0x00, 0x20, 0x29, 0x02, 0x01, 0x22, ...nib([...ram.slice(0x100, 0x100 + BUFFER)]), 0xF7], 50) },
   };
+  show();
   return demo;
 }
 
@@ -1154,10 +1216,10 @@ const $ = id => document.getElementById(id);
 const VERSION = "preview 2026-12-25";
 const unit = new Unit();
 let demo = null, access = null;
-const S = { fw: null, buffer: null, prog: 0, kitBit: 1, drum: 0, channel: 10, kit: 909, misses: 0, busy: false, held: null, heardAt: 0 };
+const S = { fw: null, buffer: null, prog: 0, kitBit: 1, drum: 0, channel: 10, kit: 909, misses: 0, busy: false, held: null, heardAt: 0, seg: null, led: null, lastDrum: null, hold: false, write: false, typed: "" };
 
 // Things not yet tried on a real unit through this page. A label goes when the test has been done.
-const UNTESTED = { check: false, follow: true, knobs: false, programs: false, files: false, dumps: true, waves: false, syx: false, audition: false };
+const UNTESTED = { check: true, follow: true, knobs: false, programs: false, files: false, dumps: true, waves: true, syx: true, audition: true };
 function labels() {
   for (const [id, key] of [["check", "check"], ["k909", "knobs"], ["pgo", "programs"], ["save", "files"], ["listen", "dumps"], ["send", "waves"], ["codesend", "syx"], ["audition", "audition"], ["source", "follow"]]) {
     const el = $(id); el.parentNode.querySelectorAll(`[data-u="${id}"]`).forEach(n => n.remove());
@@ -1190,10 +1252,11 @@ function showStatus() {
   labels();
 }
 const has14 = () => unit.isOpen && S.fw && S.fw.version === 14;
+const hasKeys = () => has14() && S.fw.patch >= 1;
 
 async function hello() {
-  S.fw = null; S.buffer = null; S.misses = 0;
-  try { S.fw = await unit.ping(1200); await refresh(true) } catch (e) { say(e.message) }
+  S.fw = null; S.buffer = null; S.misses = 0; S.seg = S.led = S.lastDrum = null; S.hold = false; if (!S.stuck) { S.write = false; at.write = 0 } S.typed = "";
+  try { S.fw = await unit.ping(1200); if (S.stuck) await letGo(); else unit.keysUp(); await refresh(true) } catch (e) { say(e.message) }
   showStatus(); paint(); soundsView();
 }
 async function startDemo(stock) {
@@ -1205,7 +1268,7 @@ async function startDemo(stock) {
 }
 $("useDemo").onclick = $("sDemo").onclick = async () => { await startDemo(false); show("Sounds") };
 $("dStock").onclick = () => startDemo(!demo.stock);
-$("leave").onclick = () => { if (locked()) return; unit.close(); demo = null; S.fw = null; S.buffer = null; showStatus(); paint(); soundsView() };
+$("leave").onclick = () => { if (locked()) return; unit.keysUp(); unit.close(); demo = null; S.fw = null; S.buffer = null; showStatus(); paint(); soundsView() };
 
 function fill() {
   for (const [box, map] of [[$("mout"), access.outputs], [$("min"), access.inputs]]) {
@@ -1240,8 +1303,12 @@ async function refresh(all) {
   S.channel = (await unit.peek(0x21E, 1, "poll"))[0] || S.channel;
   const kit = (await unit.peek(0x18B, 1, "poll"))[0] & 1;
   S.drum = (await unit.peek(0x6F, 1, "poll"))[0];
-  if (all || kit !== S.kitBit) S.kit = kit ? 909 : 808;
   S.kitBit = kit;
+  // The unit's drum selection says which kit it is on: 0-10 the 909, 11-21 the 808.
+  if (all || S.drum !== S.lastDrum) S.kit = S.drum >= 11 ? 808 : 909;
+  S.lastDrum = S.drum;
+  S.seg = await unit.peek(0x237, 2, "poll");
+  S.led = (await unit.peek(0x8F, 1, "poll"))[0];
   // A change made here a moment ago is not overwritten by what was read before it arrived.
   if (Date.now() - S.heardAt > 600 || all || before !== S.prog) S.buffer = Uint8Array.from(await unit.peek(0x100, BUFFER, "poll"));
 }
@@ -1250,11 +1317,12 @@ async function poll() {
   if (polling || S.busy || S.held || !has14() || document.hidden) return;
   polling = true;
   try {
-    const was = S.kit + ":" + S.prog + ":" + S.buffer;
+    if (S.stuck) await letGo();
+    const state = () => [S.kit, S.prog, S.buffer, S.seg, S.led].join(":"), was = state();
     await refresh(false);
     const recovered = S.misses >= 3; S.misses = 0;
     if (recovered) showStatus();
-    if (was !== S.kit + ":" + S.prog + ":" + S.buffer && !S.held) { showStatus(); paint(); soundsView() }
+    if (was !== state() && !S.held) { showStatus(); paint(); soundsView() }
   } catch (e) { if (++S.misses === 3) showStatus() }
   finally { polling = false }
 }
@@ -1303,7 +1371,7 @@ async function pump() {
 const locked = () => S.busy && (say("Wait: a transfer is running."), true);
 function program(n) {
   if (locked()) return;
-  n = (n + 40) % 40; S.typed = "";
+  n = (n + 40) % 40; S.typed = ""; S.seg = null;
   if (!unit.isOpen) return say("Connect a unit, or the demo unit, first.");
   S.prog = n; unit.programChange(S.channel, n); paint(); say(programName() + " chosen."); S.heardAt = 0; pollSoon();
 }
@@ -1312,11 +1380,14 @@ function play(note) {
   if (!unit.isOpen) return say("Connect a unit, or the demo unit, first.");
   unit.note(S.channel, note, 100);
 }
-const PADS = { 909: [["Bass", 36], ["Snare", 38], ["Rim", 37], ["Clap", 39], ["Closed hat", 42], ["Open hat", 46], ["Tom", 45], ["Crash", 49]],
-  808: [["Bass", 24], ["Snare", 26], ["Rim", 25], ["Clap", 27], ["Closed hat", 30], ["Open hat", 34], ["Tom", 29], ["Crash", 32]] };
+const PADS = [["Bass", 0], ["Snare", 1], ["Rim", 5], ["Clap", 6], ["Closed hat", 7], ["Open hat", 8], ["Tom", 3], ["Crash", 9]];
+// Each program says which kit sits on the General MIDI notes (36 and up); the other is on 24 to 34.
+const GM = [36, 40, 41, 47, 50, 37, 39, 42, 46, 49, 51], LOW = [24, 26, 28, 29, 31, 25, 27, 30, 34, 32, 33];
+const padNote = (drum, kit = S.kit) => ((kit === 909) === !!S.kitBit ? GM : LOW)[drum];
 // AUDITION on the unit plays the drum last edited there, hard. The page sends that drum's note itself.
 async function audition() {
-  if (!has14()) return play(PADS[S.kit][0][1]);
+  if (hasKeys()) return tap("audition");
+  if (!has14()) return play(padNote(0));
   try {
     const drum = (await unit.peek(0x6F, 1))[0], bit = (await unit.peek(0x18B, 1))[0] & 1;
     const note = (await unit.program((bit ? 0x857 : 0x7A1) + drum, 1))[0];
@@ -1367,21 +1438,21 @@ function soundsView() {
   $("k808").classList.toggle("on", S.kit === 808); $("k909").classList.toggle("on", S.kit === 909);
   $("source").textContent = S.buffer ? "These are the settings in the unit now." : "Connect a unit on firmware 1.4, or the demo unit, to see real settings.";
   const pads = $("pads"); pads.textContent = "";
-  for (const [n, note] of PADS[S.kit]) { const b = document.createElement("button"); b.textContent = n; b.title = "note " + note; b.onclick = () => play(note); pads.append(b) }
+  for (const [n, drum] of PADS) { const note = padNote(drum), b = document.createElement("button"); b.textContent = n; b.title = "note " + note; b.onclick = () => play(note); pads.append(b) }
 }
-const setKit = k => { S.kit = k; soundsView(); paint(); say(`Showing the ${k} controls. Which kit a drum plays from depends on its note.`) };
+const setKit = k => { if (hasKeys()) return tap(String(k)); S.kit = k; soundsView(); paint(); say(`Showing the ${k} controls. Which kit a drum plays from depends on its note.`) };
 $("k808").onclick = () => setKit(808); $("k909").onclick = () => setKit(909);
 $("audition").onclick = audition;
 $("pdown").onclick = () => program(S.prog - 1); $("pup").onclick = () => program(S.prog + 1);
 addEventListener("keydown", e => {
   const i = "zxcvbnm,".indexOf(e.key.toLowerCase());
-  if (i >= 0 && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && unit.isOpen) play(PADS[S.kit][i][1]);
+  if (i >= 0 && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && unit.isOpen) play(padNote(PADS[i][1]));
 });
 
 // ---- the front panel. Its section switches choose which drum its knobs edit, as on the unit.
 const SECTION = { bd: ["Bass drum"], sd: ["Snare"], tom: ["Toms"], rs: ["Rim / clap", "Rim / clap / cowbell"], hh: ["Hi-hat"], cy: ["Cymbals", "Cymbal"], cg: ["Congas / maracas / claves"] };
 const WAYS = { tom: ["Low", "Mid", "High"], rs: ["Rim", "Clap", "Cowbell"], hh: ["Closed", "Open"], cy: ["Crash", "Ride"], conga: ["Low", "Mid", "High"], cg: ["Congas", "Maracas", "Claves"], write: ["Protect", "Enable"] };
-const at = { tom: 0, rs: 0, hh: 0, cy: 0, conga: 0, cg: 0 };
+const at = { tom: 0, rs: 0, hh: 0, cy: 0, conga: 0, cg: 0, write: 0 };
 const face = $("face");
 const titleOf = sec => KIT[S.kit].find(([t]) => SECTION[sec].includes(t));
 function soundOf(sec) {
@@ -1399,6 +1470,7 @@ function control(key) {
   return [(sec === "bd" || sec === "sd" ? title : title + ", " + name), param, cc[param] || 0];
 }
 const faceValue = cc => cc === 7 ? (S.volume ?? 100) : S.buffer && cc ? getControl(S.buffer, cc) : 64;
+const SEGMENT = { a: 2, b: 3, c: 4, d: 7, e: 5, f: 1, g: 0 }, DIGITS = [0xBE, 0x18, 0xAD, 0x9D, 0x1B, 0x97, 0xB7, 0x1E, 0xBF, 0x9F];
 function paint() {
   for (const k of face.querySelectorAll("[data-k]")) {
     const [, param, cc] = control(k.dataset.k), c = k.querySelector("circle");
@@ -1411,9 +1483,14 @@ function paint() {
   }
   const open = unit.isOpen && !!S.fw;
   const lit = { 808: open && S.kit === 808, 909: open && S.kit === 909, PROGRAM: open };
+  if (open && S.led !== null) {
+    const low = bit => !(S.led & bit);
+    Object.assign(lit, { 909: low(0x01), 808: low(0x80), write: low(0x02), PROGRAM: low(0x40), "MIDI RX CH": low(0x20), "MIDI TX CH": low(0x10), UTILITY: low(0x08), SAVE: low(0x04) });
+  }
   for (const l of face.querySelectorAll("[data-l]")) l.setAttribute("fill", lit[l.dataset.l] ? "#ff3b30" : "#5a1016");
-  const two = open ? String(S.prog).padStart(2, "0") : "--", seg = $("seg");
-  seg.textContent = S.typed || two; seg.setAttribute("fill", "#ff3b30");
+  const two = open ? String(S.prog).padStart(2, "0") : "--";
+  const bytes = open && S.seg && !S.typed ? S.seg : [...(S.typed ? S.typed + " " : two)].map(c => c === " " ? 0 : c === "-" ? 1 : DIGITS[+c]);
+  for (const l of face.querySelectorAll("[data-seg]")) l.setAttribute("stroke", bytes[+l.dataset.seg[0]] & (1 << SEGMENT[l.dataset.seg[1]]) ? "#ff3b30" : "#5c171a");
   $("lcd").textContent = two; $("pname").textContent = open ? programName() : unit.isOpen ? "Program unknown" : "No unit";
   $("plist").value = S.prog;
 }
@@ -1431,20 +1508,68 @@ for (const k of face.querySelectorAll("[data-k]")) k.onpointerdown = e => {
 };
 for (const s of face.querySelectorAll("[data-s]")) s.onclick = () => {
   const id = s.dataset.s;
-  if (id === "write") return say("The Write switch can only be moved on the unit, and the page can’t read it.");
+  if (id === "write") return writeSwitch();
   at[id] = (at[id] + 1) % +s.dataset.ways;
   const sec = id === "conga" ? "cg" : id, found = titleOf(sec);
   if (found && soundOf(sec)) pick[S.kit + found[0]] = soundOf(sec)[1];
   paint(); soundsView(); say("Selected: " + WAYS[id][at[id]] + " (this chooses what the panel here edits; the unit’s own switch is not read).");
 };
-for (const b of face.querySelectorAll("[data-b]")) b.onclick = () => {
+// With 1.4p1 the page's keys are the unit's keys. Presses go one after another: down, a moment, up.
+let pressing = Promise.resolve();
+function tap(id) {
+  if (locked()) return;
+  const key = PATCH.keys[id === "−" ? "-" : id];
+  pressing = pressing.then(async () => {
+    try {
+      if (key) { await unit.key(key, S.hold, S.write); await sleep(150) } else { await unit.key(null, true, S.write); await sleep(150) }
+      await unit.key(null, S.hold, S.write); await sleep(60);
+      say(key ? id + " pressed." : "AUDITION pressed."); S.heardAt = 0; await poll();
+    } catch (e) { say(e.message); await letGo() }
+  });
+  return pressing;
+}
+// Release everything, and believe it only when the unit says so. Until then Write is shown as Enable, which it may be.
+async function letGo() {
+  for (let tries = 0; tries < 4 && unit.isOpen; tries++) {
+    try { await unit.key(null, false, false) } catch { continue }
+    S.hold = S.write = S.stuck = false; at.write = 0; paint(); say("Keys and Write let go."); return true;
+  }
+  S.stuck = S.write = true; at.write = 1; paint();
+  say("The unit has not confirmed: a key may be held and Write may be on Enable. Still trying; switching the unit off and on also clears it.");
+  return false;
+}
+const inTurn = job => pressing = pressing.then(job);
+function holdAudition() {
+  return inTurn(async () => {
+    S.hold = !S.hold;
+    try { await unit.key(null, S.hold, S.write); say(S.hold ? "AUDITION is held down: now press 0, + or −. Shift-click again to let go." : "AUDITION let go.") }
+    catch (e) { say(e.message); await letGo() }
+  });
+}
+function writeSwitch() {
+  if (!hasKeys()) return say("The page can move the Write switch only with firmware 1.4p1.");
+  if (locked()) return;
+  if (!S.write && !confirm("Set Write to Enable? Until you set it back, saving from the MODE menu overwrites your stored programs.")) return;
+  return inTurn(async () => {
+    // Turning on: shown as Enable at once. Turning off: still shown as Enable until the unit has answered.
+    const want = !S.write;
+    if (want) { S.write = true; at.write = 1; paint() }
+    try {
+      await unit.key(null, S.hold, want);
+      S.write = want; at.write = want ? 1 : 0; say("Write: " + (want ? "Enable. Set it back to Protect when you have saved." : "as the switch on the unit is set.")); paint(); pollSoon();
+    } catch (e) { say(e.message); await letGo() }
+  });
+}
+addEventListener("pagehide", () => unit.keysUp());
+for (const b of face.querySelectorAll("[data-b]")) b.onclick = e => {
   const id = b.dataset.b;
+  if (hasKeys()) return id === "audition" && e.shiftKey ? holdAudition() : tap(id);
   if (id === "808" || id === "909") return setKit(+id);
   if (id === "−") return program(S.prog - 1);
   if (id === "+") return program(S.prog + 1);
   if (/^[0-9]$/.test(id)) { S.typed = (S.typed || "") + id; if (S.typed.length === 2) { const n = +S.typed; if (n <= 39) return program(n); S.typed = ""; paint(); return say("There is no program " + n + ": they run from 00 to 39.") } paint(); return say("Program " + S.typed + "_") }
   if (id === "audition") return audition();
-  say("MODE and its functions can only be used on the unit.");
+  say("The page can press MODE only with firmware 1.4p1.");
 };
 
 // ---- programs and files
@@ -1543,8 +1668,8 @@ async function sendTables(tables, said) {
   finally { S.busy = false }
 }
 $("send").onclick = () => sendTables([[WAVE_AT, wave(shape, +$("drive").value)]], t => $("wsaid").textContent = t);
-$("hit").onclick = () => play(36);
-const tableSyx = (at, words) => { const out = []; for (let k = 0; k < words.length; k += 64) { const a = 0x4000 + at + k; out.push(...HEAD, 0x65, ...nib([a >> 8, a & 255, ...words.slice(k, k + 64).flatMap(w => [w >> 8, w & 255])]), 0xF7) } return Uint8Array.from(out) };
+$("hit").onclick = () => play(padNote(0, 909));
+const tableSyx = (at, words) => { const out = []; for (let k = 0; k < words.length; k += 64) { const a = 0x4000 + at + k; out.push(...HEAD, 0x67, ...nib([a >> 8, a & 255, ...words.slice(k, k + 64).flatMap(w => [w >> 8, w & 255])]), 0xF7) } return Uint8Array.from(out) };
 $("export").onclick = () => download(`kick-${shape}.syx`, tableSyx(WAVE_AT, wave(shape, +$("drive").value)));
 $("code").onchange = async () => {
   const file = $("code").files[0], said = t => $("codesaid").textContent = t;
@@ -1554,7 +1679,7 @@ $("code").onchange = async () => {
   const list = messages(new Uint8Array(await file.arrayBuffer())), tables = [];
   for (const m of list || []) {
     const d = m.slice(7, -1), bytes = unNib([...d]), at = bytes[0] * 256 + bytes[1];
-    const ok = HEAD.every((v, i) => m[i] === v) && m[6] === 0x65 && d.length % 2 === 0 && d.every(n => n < 16) && bytes.length >= 4 && bytes.length % 2 === 0 && at >= 0x4000 && (at & 0x3FFF) + (bytes.length - 2) / 2 <= 0x3FE0;
+    const ok = HEAD.every((v, i) => m[i] === v) && (m[6] === 0x65 || m[6] === 0x67) && d.length % 2 === 0 && d.every(n => n < 16) && bytes.length >= 4 && bytes.length % 2 === 0 && at >= 0x4000 && (at & 0x3FFF) + (bytes.length - 2) / 2 <= 0x3FE0;
     if (!ok) return said("Not used: the file has something other than sound data writes in it.");
     const words = []; for (let i = 2; i < bytes.length; i += 2) words.push(bytes[i] * 256 + bytes[i + 1]);
     tables.push([at & 0x3FFF, words]);
@@ -1580,13 +1705,13 @@ async function make() {
     if (!version) return tell("Not used: this is not a known 1.2 or 1.3 program. Read the chip again; a 32-pin chip is the sounds, not the program.");
     if (version === "1.2") for (const [at, v] of PATCH.to13) rom[at] = v;
     for (const [at, h] of PATCH.runs) for (let i = 0; i < h.length; i += 2) rom[at + i / 2] = parseInt(h.slice(i, i + 2), 16);
-    if (await hexOf(rom) !== PATCH.sha256) return tell("Stopped: the result is not the expected 1.4 image. Do not burn anything.");
+    if (await hexOf(rom) !== PATCH.sha256) return tell("Stopped: the result is not the expected image. Do not burn anything.");
     if (turn !== made) return;
-    const copies = +$("chip").value, name = "drumstation-1.4-" + (copies === 2 ? "27C512" : "27C256") + ".bin";
+    const copies = +$("chip").value, name = "drumstation-1.4p" + PATCH.patch + "-" + (copies === 2 ? "27C512" : "27C256") + ".bin";
     URL.revokeObjectURL(dl.dataset.url || "");
     dl.href = dl.dataset.url = URL.createObjectURL(new Blob(Array(copies).fill(rom)));
     dl.download = name; dl.textContent = "Download " + name + " (" + 32 * copies + " KB)"; dl.hidden = false;
-    tell("Your file is " + version + ". The 1.4 image is ready and checked.");
+    tell("Your file is " + version + ". The 1.4p" + PATCH.patch + " image is ready and checked.");
   } catch (e) { tell("Could not make the image: " + e.message) }
 }
 $("stock").onchange = $("chip").onchange = make;
@@ -1599,14 +1724,14 @@ $("check").onclick = async () => {
     tell("Asking the unit…");
     let ping;
     try { ping = await unit.ping() } catch { return tell("The unit did not answer. Either it is still on its original firmware, or a cable or port is wrong.") }
-    if (ping.version !== 14 || ping.patch !== 0) return tell(`Not firmware 1.4: the unit says version ${ping.version}, patch ${ping.patch}. Stopped.`);
+    if (ping.version !== 14 || ping.patch !== PATCH.patch) return tell(`Not this page’s image (1.4p${PATCH.patch}): the unit says version ${ping.version}, patch ${ping.patch}. Stopped.`);
     if (unit.demo) return tell("The demo unit answers as 1.4. It holds no real chip, so the whole-chip comparison runs only on your own unit.");
     const rom = new Uint8Array(32768);
     for (let at = 0; at < 32768; at += 256) {
       rom.set(await unit.program(at, 0, "chip read"), at);
       tell("Firmware 1.4 answers. Reading the chip: " + Math.round((at + 256) / 327.68) + "%");
     }
-    tell(await hexOf(rom) === PATCH.sha256 ? "Pass: firmware 1.4 is on, and the whole chip matches." : "What was read back differs from the tested 1.4 image. Check once more; if it still differs, refit the old chip.");
+    tell(await hexOf(rom) === PATCH.sha256 ? `Pass: firmware 1.4p${PATCH.patch} is on, and the whole chip matches.` : "What was read back differs from the tested image. Check once more; if it still differs, refit the old chip.");
   } catch (e) { tell(e.message + " Nothing on the unit was changed.") }
   finally { S.busy = false; $("check").disabled = false; if (!has14()) hello() }
 };
