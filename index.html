@@ -1631,6 +1631,14 @@ $("dSave").onclick = () => { listening = true; demo.saveOnUnit() };
 
 $("pagever").textContent = VERSION;
 addEventListener("beforeunload", e => { if (S.busy) e.preventDefault() });
+// While a transfer runs the screen is kept awake, and a hidden tab says in its title that it is still going.
+const TITLE = document.title;
+let awake = null;
+setInterval(async () => {
+  document.title = S.busy && document.hidden ? "Transfer running: keep this tab open" : TITLE;
+  if (S.busy && !awake && navigator.wakeLock && !document.hidden) awake = await navigator.wakeLock.request("screen").catch(() => null);
+  if (!S.busy && awake) { awake.release().catch(() => {}); awake = null }
+}, 700);
 showStatus(); paint(); soundsView(); scope(); show(location.hash.slice(1) || "Start");
 </script>
 </body></html>
