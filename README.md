@@ -1,6 +1,6 @@
 # dstatdsp: firmware 1.4 for the Novation Drum Station
 
-**Preview. Not yet tried on a unit. Use at your own risk.**
+**Preview. Burned and checked on one 1.3 unit; sound and controls not yet tested on it. Use at your own risk.**
 
 Page: <https://dstatdsp.jamtronix.com>. Its Firmware tab makes the image from your own chip, gives the steps to fit
 it, and checks it over MIDI. The other tabs are a mock-up.
