@@ -34,6 +34,8 @@ Addresses are two bytes, high first. Wait for each reply before sending the next
 See the page's Help tab. Not made or endorsed by Novation. Drum Station is Novation's name; TR-808 and TR-909 are
 Roland's.
 
+The page’s speech mode uses the CMU Pronouncing Dictionary (BSD-2-Clause, `CMUDICT-LICENSE.txt`).
+
 ## Notes for a sound chip program (1.4p2)
 
 Each message on the unit’s channel is also written to one word of the sound chip’s data memory. A program writes `FFFF`
