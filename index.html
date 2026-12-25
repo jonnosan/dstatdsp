@@ -815,6 +815,10 @@ Knobs show what this page last sent or heard, not what the program holds, until 
 <li>Utility function 9 starts the demo. It should loop after about 34 bars. It also sends a bass part on MIDI channel 1 from the OUT.</li>
 </ol></div>
 
+<div class="card"><h3>AUDITION key does nothing?</h3>
+<p>This asks the unit whether it sees the key. Connect MIDI in step 5, click the button, then press and release AUDITION several times, holding it for a second each time.</p>
+<p><button id="keytest">Watch the key for 10 seconds</button></p><p id="keysaid" role="status"></p></div>
+
 <div class="card"><h3>Nothing happens?</h3><table>
 <tr><th>Dark or garbled display</th><td>Power off. Notch direction, bent pin, chip type. Then try the old chip.</td></tr>
 <tr><th>“The unit did not answer”</th><td>Both MIDI cables, the right way round; the right ports; no other program using them.</td></tr>
@@ -1059,5 +1063,28 @@ for(const [kitName,notes] of DRUMS){
   drums.append(row)}
 for(const [name,pan] of [["Hard left",0],["Centre",64],["Hard right",127]]){
   const b=document.createElement("button");b.textContent=name;b.onclick=()=>play("the kick, "+name.toLowerCase(),36,pan);pans.append(b)}
+
+// The AUDITION key is CPU port 2, bit 4, low when pressed: peek data address 0002 for ten seconds.
+keytest.onclick=async()=>{
+  const out=access&&access.outputs.get(mout.value), inp=access&&access.inputs.get(min.value);
+  if(!out||!inp){keysaid.textContent="First connect MIDI and choose both ports, in step 5.";return}
+  if(playing||check.disabled)return;
+  playing=true;keytest.disabled=true;
+  try{
+    await inp.open();await out.open();inp.onmidimessage=heard;
+    const [version]=await ask(out,0x60);
+    if(version!==14)throw new Error("The unit is not on firmware 1.4.");
+    const seen=new Set();let presses=0,was=false;
+    for(const end=Date.now()+10000;Date.now()<end;){
+      const got=await ask(out,0x61,0,2,1);
+      if(got.length!==3)throw new Error("A reply was short.");
+      const down=!(got[2]&16);seen.add(got[2].toString(16).padStart(2,"0"));
+      if(down&&!was)presses++;was=down;
+      keysaid.textContent="Press AUDITION now. The unit sees it "+(down?"DOWN":"up")+". Presses so far: "+presses+".";
+      await new Promise(r=>setTimeout(r,60))}
+    keysaid.textContent=(presses?"The unit saw "+presses+" press(es): the key works.":"The unit never saw the key go down: the key or its wiring is not making contact.")+" (Values read: "+[...seen].join(" ")+".)";
+  }catch(e){keysaid.textContent=e.message}
+  finally{inp.onmidimessage=null;playing=false;keytest.disabled=false}
+};
 </script>
 </body></html>
