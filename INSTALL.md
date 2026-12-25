@@ -27,8 +27,8 @@ original chip is the way back, so keep it safe. At your own risk.
 1. **Back up your programs.** Cable the interface's OUT to the unit's IN and the unit's OUT to its IN, and choose
    both ports on the page (*no answer* is expected with the original firmware). On the Programs tab press *Listen for a
    dump*. On the unit press MODE until the SAVE lamp lights, − until the display shows `SA`, then +. Press *Save what
-   arrived* and check the file is there. The unit's own SAVE is a stock function, but we have not yet tried receiving it
-   on this page from a real unit. The new chip doesn't touch your programs.
+   arrived* and check the file is there. We have saved a unit this way (with 1.4p2
+   fitted); the page can put all programs back while 1.4 is fitted, not with the original firmware.
 2. **Unplug, open the case, touch bare metal before the board, and find the 28-pin chip** labelled DRUM, in the middle of the board. The 32-pin one at the
    left end holds the samples: leave it. Photograph the chip in its socket, for the direction of the notch, then lift it out.
 3. **Read it** twice in the programmer, as a 27C256. Both reads must match each other and the checksum below.

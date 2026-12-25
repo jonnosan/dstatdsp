@@ -774,7 +774,7 @@ Changes are to the sound being played; to keep them, store the program with WRIT
 <p id="filesaid" role="status"></p></div>
 <div class="card"><h3>The unit’s own dumps</h3>
 <div class="row"><button id="listen">Listen for a dump</button><button id="keep" disabled>Save what arrived</button><label>Send a dump file <input type="file" id="syx" accept=".syx"></label></div>
-<p class="dim">Press Listen, then on the unit choose MODE → SAVE (one program or all). To write a dump back, set the unit’s Write switch to Enable first, and back to Protect after. A one-program dump goes to whichever program is selected. If sending ever stops half way, switch the unit off and on before connecting again.</p>
+<p class="dim">Press Listen, then on the unit choose MODE → SAVE (one program or all). <b>One program</b> (not yet tried on a real unit) goes back to whichever program is selected: set the unit’s Write switch to Enable first, and back to Protect after. <b>All programs</b> needs firmware 1.4: the page saves what is stored now, writes only what differs and reads it all back, in under two minutes. If sending <b>one</b> ever stops half way, switch the unit off and on before connecting again; for all programs, do what the message here says.</p>
 <p id="dumpsaid" role="status"></p></div></section>
 
 <section data-name="Sound code">
@@ -809,7 +809,7 @@ Changes are to the sound being played; to keep them, store the program with WRIT
 <div class="card"><h2>Before you start</h2>
 <p><b>Is this for you?</b> A Novation Drum Station with OS <b>1.2 or 1.3</b>, with a socketed program chip. Not the D-Station, not the A-Station, not other versions. Stock firmware may show its version with AUDITION held at power-on; some units show none, and then the chip’s label is the guide.</p>
 <p><b>What you gain:</b> this page can read and follow the unit, press its keys (and the Write switch), show its display and lamps, and load new sound data into it. <b>What you lose:</b> the built-in demo song is cut to 34 bars.</p>
-<p><b>Back up first.</b> Your programs live in a separate memory the new chip does not touch, but save them anyway. This uses the unit’s own SAVE function, which stock firmware has; saving through this page has <b>not yet been tried on a real unit</b>, so check that the file is there.</p>
+<p><b>Back up first.</b> Your programs live in a separate memory the new chip does not touch, but save them anyway. This uses the unit’s own SAVE function, which stock firmware has; we have saved a unit through this page with 1.4p2 fitted. All programs can be put back from the file while 1.4 is fitted, not with the original firmware.</p>
 <ol><li>Cables: your MIDI interface’s <b>OUT</b> to the unit’s <b>IN</b>, and the unit’s <b>OUT</b> to the interface’s <b>IN</b>.</li>
 <li>Press “Your unit…” at the top and choose both ports. With the original firmware the page says <b>no answer</b>: that is expected.</li>
 <li>On the <a href="#Programs" data-go="Programs">Programs</a> tab, press “Listen for a dump”.</li>
@@ -1087,6 +1087,7 @@ function wave(shape, drive = 3) {
 
 // The link to a Drum Station: one MIDI port pair, one command at a time, every byte logged.
 // The same object drives a real unit (Web MIDI ports) and the demo unit (demo.js gives ports of the same shape).
+const STORE = 0xB000, STORE_SIZE = 2048;
 const HEAD = [0xF0, 0x00, 0x20, 0x29, 0x02, 0x7D];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex = bytes => [...bytes].map(b => b.toString(16).padStart(2, "0").toUpperCase()).join(" ");
@@ -1185,6 +1186,36 @@ class Unit {
   read(cmd, at, n, group) { return this.ask(cmd, [at >> 8, at & 255, n & 255], { group, fits: d => d.length === (n || 256) + 2 && d[0] * 256 + d[1] === at }).then(d => d.slice(2)) }
   peek(at, n, group) { return this.read(0x61, at, n, group) }
   program(at, n, group) { return this.read(0x64, at, n, group) }
+  // The unit's stored programs and settings: the 2048 bytes at B000 that "SAVE, all programs" sends.
+  async readStore(told = () => {}) {
+    const all = new Uint8Array(STORE_SIZE);
+    for (let a = 0; a < STORE_SIZE; a += 64) {
+      const get = () => this.peek(STORE + a, 64, "stored programs");
+      all.set(await get().catch(e => { if (!this.isOpen) throw e; return get() }), a); told(a);
+    }
+    return all;
+  }
+  // Make them equal `want`: only the bytes that differ, one at a time, each read back at once (which
+  // also gives the chip its moment, and a hidden tab doesn't slow that as it does a timer), then all of it again.
+  // One long dump message is not used: on our own unit part of one was lost on the way and garbage was stored.
+  async writeStore(want, found, told = () => {}) {
+    let now = found;
+    for (let pass = 0; pass < 4; pass++) {
+      const todo = [...want.keys()].filter(i => now[i] !== want[i]);
+      if (!todo.length) return;
+      if (pass === 3) break;
+      for (const [k, i] of todo.entries()) {
+        const at = STORE + i, data = [at >> 8, at & 255, want[i]], end = at + 1;
+        const put = () => this.ask(0x62, data, { group: "stored programs", fits: d => d.length === 2 && d[0] * 256 + d[1] === end });
+        try { await put() } catch (e) { if (!this.isOpen) throw e; await put() }
+        await this.peek(at, 1, "stored programs").catch(() => {});
+        if (k % 16 === 0) told(k, todo.length);
+      }
+      told(todo.length, todo.length);
+      now = await this.readStore();
+    }
+    throw new Error("Some bytes did not take.");
+  }
   // Replace one 256-word table in the sound chip's data memory. Words are 16-bit.
   // On 1.4p1 the writes get no reply, and a running check the unit keeps is compared at the end.
   async writeDsp(at, words, group = "sound chip write") {
@@ -1262,7 +1293,8 @@ function makeDemo(stock) {
   let speaking = null, plain = null, auditioned = null;
   dsp.set(wave("sine"), WAVE_AT);
   function load(p) { ram[0x21D] = p; ram.set(programs[p], 0x100); ram[0x18B] = p % 2 ? 0 : 1; ram[0x6F] = 0 }
-  load(0); ram[0x21E] = 10; ram[0x6F] = 0;
+  load(0); ram[0x21E] = 10; ram[0x6F] = 0; ram[0x9C] = 0x15;       // Select switches: low, rim, low conga
+  for (let i = 0; i < STORE_SIZE; i++) ram[STORE + i] = i * 7 & 255;
   const table = (kit, gm909) => Object.keys(kit === 909 ? ON_GM : { BD: 0, SD: 0, Low: 0, Mid: 0, High: 0, Rim: 0, Clap: 0, Cowbell: 0, Closed: 0, Open: 0, Crash: 0 }).map(s => noteFor(s, kit, gm909));
   // Drums 0-10 are the 909, 11-21 the 808. The program's General MIDI bit says which sits at 36 and up.
   const DEMO_NOTES = [[...table(909, 1), ...table(808, 1)], [...table(909, 0), ...table(808, 0)]];
@@ -1433,6 +1465,7 @@ function makeDemo(stock) {
     silence() { release(); inp.onmidimessage = null; const a = audio; audio = null; if (a) setTimeout(() => a.close().catch(() => {}), 150) },
     get sounding() { return !!(speaking || plain) },
     // What a person at the unit would do.
+    moveSwitches(a, b) { ram[0x9C] = a; ram[0xFD] = b },
     turnKnob(cc, value) { setControl(ram.subarray(0x100, 0x100 + BUFFER), cc, value); ram[0x6F] = 0; later([0xB0 + ram[0x21E] - 1, cc, value]) },
     pickProgram(p) { load(p); show(); later([0xC0 + ram[0x21E] - 1, p]) },
     saveOnUnit() { later([0xF0, 0x00, 0x20, 0x29, 0x02, 0x01, 0x22, ...nib([...ram.slice(0x100, 0x100 + BUFFER)]), 0xF7], 50) },
@@ -1449,7 +1482,7 @@ const S = { fw: null, buffer: null, prog: 0, kitBit: 1, drum: 0, channel: 10, ki
 
 // Things not yet tried on a real unit through this page. A label goes when the test has been done.
 let before606 = null;                   // the knobs as they were before the 606 kit moved them
-const UNTESTED = { speech: false, check: false, follow: true, knobs: false, programs: false, files: false, dumps: true, waves: false, syx: false, audition: false, kit606: false };
+const UNTESTED = { speech: false, check: false, follow: false, knobs: false, programs: false, files: false, dumps: false, waves: false, syx: false, audition: false, kit606: false };
 function labels() {
   for (const [id, key] of [["check", "check"], ["k909", "knobs"], ["pgo", "programs"], ["save", "files"], ["listen", "dumps"], ["send", "waves"], ["codesend", "syx"], ["audition", "audition"], ["source", "follow"], ["load606", "kit606"], ["loadspeech", "speech"]]) {
     const el = $(id); el.parentNode.querySelectorAll(`[data-u="${id}"]`).forEach(n => n.remove());
@@ -1487,7 +1520,7 @@ const hasKeys = () => has14() && S.fw.patch >= 1;
 async function hello() {
   forgetSpeech();                           // another unit, or this one again: what it has loaded is unknown
   before606 = null;
-  S.fw = null; S.buffer = null; S.volume = undefined; S.misses = 0; S.seg = S.led = S.lastDrum = null; S.hold = false; if (!S.stuck) { S.write = false; at.write = 0 } S.typed = "";
+  S.fw = null; S.buffer = null; S.volume = undefined; S.misses = 0; S.seg = S.led = S.lastDrum = null; S.sw = {}; S.hold = false; if (!S.stuck) { S.write = false; at.write = 0 } S.typed = "";
   try { S.fw = await unit.ping(1200); if (S.stuck) await letGo(); else unit.keysUp(); await refresh(true) } catch (e) { say(e.message) }
   showStatus(); paint(); soundsView();
 }
@@ -1506,7 +1539,7 @@ async function startDemo(stock) {
 }
 $("useDemo").onclick = $("sDemo").onclick = async () => { await startDemo(false); show("Sounds") };
 $("dStock").onclick = () => startDemo(!demo.stock);
-$("leave").onclick = () => { if (locked()) return; partWith(); forgetSpeech(); unit.close(); demo = null; S.fw = null; S.buffer = null; showStatus(); paint(); soundsView() };
+$("leave").onclick = () => { if (locked()) return; partWith(); forgetSpeech(); unit.close(); S.sw = {}; demo = null; S.fw = null; S.buffer = null; showStatus(); paint(); soundsView() };
 
 function fill() {
   for (const [box, map] of [[$("mout"), access.outputs], [$("min"), access.inputs]]) {
@@ -1550,8 +1583,15 @@ async function refresh(all) {
   S.lastDrum = S.drum;
   S.seg = await unit.peek(0x237, 2, "poll");
   S.led = (await unit.peek(0x8F, 1, "poll"))[0];
+  if (S.kit !== S.pickedKit) { S.pickedKit = S.kit; Object.keys(at).forEach(id => id !== "write" && pickSwitch(id)) }
+  followSwitches((await unit.peek(0x9C, 1, "poll"))[0], (await unit.peek(0xFD, 1, "poll"))[0]);
   // A change made here a moment ago is not overwritten by what was read before it arrived.
   if (Date.now() - S.heardAt > 600 || all || before !== S.prog) S.buffer = Uint8Array.from(await unit.peek(0x100, BUFFER, "poll"));
+}
+// Where the unit's own Select switches are. The drawn ones follow when a real one moves; a click here holds until then.
+function followSwitches(a, b) {
+  const right = a >> 4, now = { tom: (a & 3) - 1, rs: (a >> 2 & 3) - 1, cg: right ? Math.max(0, right - 3) : -1, conga: right > 3 ? -1 : right - 1, hh: b >> 4 & 1, cy: b >> 2 & 1 };
+  for (const [id, way] of Object.entries(now)) if (way >= 0 && way < WAYS[id].length && S.sw[id] !== way) { S.sw[id] = way; at[id] = way; pickSwitch(id) }
 }
 let polling = false;
 async function poll() {
@@ -1559,7 +1599,7 @@ async function poll() {
   polling = true;
   try {
     if (S.stuck) await letGo();
-    const state = () => [S.kit, S.prog, S.buffer, S.seg, S.led].join(":"), was = state();
+    const state = () => [S.kit, S.prog, S.buffer, S.seg, S.led, JSON.stringify(S.sw)].join(":"), was = state();
     await refresh(false);
     const recovered = S.misses >= 3; S.misses = 0;
     if (recovered) showStatus();
@@ -1619,6 +1659,7 @@ function program(n) {
 const programName = () => (S.prog < 25 ? "Factory" : "User") + " program " + String(S.prog).padStart(2, "0");
 function play(note) {
   if (!unit.isOpen) return say("Connect a unit, or the demo unit, first.");
+  if (locked()) return;
   unit.note(S.channel, note, 100);
 }
 const PADS = [["Bass", "BD"], ["Snare", "SD"], ["Rim", "Rim"], ["Clap", "Clap"], ["Closed hat", "Closed"], ["Open hat", "Open"], ["Tom", "Mid"], ["Crash", "Crash"]];
@@ -1773,13 +1814,17 @@ for (const el of face.querySelectorAll("[data-k],[data-s],[data-b]")) {
     told(knob);
   });
 }
+// The Sounds tab shows the sound a switch points at.
+function pickSwitch(id) {
+  const sec = id === "conga" ? "cg" : id, found = titleOf(sec);
+  if (found && soundOf(sec)) pick[S.kit + found[0]] = soundOf(sec)[1];
+}
 for (const s of face.querySelectorAll("[data-s]")) s.onclick = () => {
   const id = s.dataset.s;
   if (id === "write") return writeSwitch();
   at[id] = (at[id] + 1) % +s.dataset.ways;
-  const sec = id === "conga" ? "cg" : id, found = titleOf(sec);
-  if (found && soundOf(sec)) pick[S.kit + found[0]] = soundOf(sec)[1];
-  paint(); soundsView(); say("Selected: " + WAYS[id][at[id]] + " (this chooses what the panel here edits; the unit’s own switch is not read).");
+  pickSwitch(id);
+  paint(); soundsView(); say("Selected: " + WAYS[id][at[id]] + (S.sw[id] !== undefined && S.sw[id] !== at[id] ? ". The switch on the unit is still on " + WAYS[id][S.sw[id]] + ": this chooses what the panel here edits." : "."));
 };
 // With 1.4p1 the page's keys are the unit's keys. Presses go one after another: down, a moment, up.
 let pressing = Promise.resolve();
@@ -1810,6 +1855,7 @@ async function letGo() {
 }
 const inTurn = job => pressing = pressing.then(job);
 function holdAudition() {
+  if (locked()) return;
   return inTurn(async () => {
     S.hold = !S.hold;
     try { await unit.key(null, S.hold, S.write); say(S.hold ? "AUDITION is held down: now press 0, + or −. Shift-click again to let go." : "AUDITION let go.") }
@@ -1893,6 +1939,32 @@ function dumpArrived(m) {
 }
 $("keep").onclick = () => download("drumstation-dump.syx", new Blob(dumps));
 const messages = bytes => { const out = []; let start = -1; for (let i = 0; i < bytes.length; i++) { if (bytes[i] === 0xF0) { if (start >= 0) return null; start = i } else if (bytes[i] === 0xF7) { if (start < 0) return null; out.push(bytes.slice(start, i + 1)); start = -1 } else if (start < 0 || bytes[i] > 127) return null } return start < 0 && out.length ? out : null };
+// All programs: compared, written byte by byte and read back, through the 1.4 firmware. The old contents are saved first.
+let kept = null;                            // what the unit held before a restore that hasn't finished: never replaced by a mixture
+async function putBackAll(m, said) {
+  if (!has14()) return said("Not sent: putting all programs back needs firmware 1.4 on the unit. As one long message, part of a dump can get lost on the way, and the unit then stores garbage.");
+  if (!confirm("This replaces ALL your stored programs, and the unit’s settings such as its MIDI channel, whatever the Write switch says.\nWhat is stored now is saved to a file first. It takes up to two minutes.\n\nPut this dump back?")) return;
+  S.busy = true; $("syx").disabled = true;
+  hush(); unit.lastOff();
+  let wrote = null;
+  try {
+    const want = Uint8Array.from(unNib([...m].slice(7, -1))), found = await unit.readStore(k => said(`Reading what is stored: ${Math.round(k / STORE_SIZE * 100)}%`));
+    if (found.every((b, i) => b === want[i])) return said("Nothing to do: the unit already holds exactly this.");
+    if (!kept) {
+      const now = new Date(), two = n => String(n).padStart(2, "0");
+      kept = { name: `drumstation-before-${now.getFullYear()}${two(now.getMonth() + 1)}${two(now.getDate())}-${two(now.getHours())}${two(now.getMinutes())}${two(now.getSeconds())}.syx`, bytes: Uint8Array.from([...m.slice(0, 7), ...nib([...found]), 0xF7]) };
+      download(kept.name, new Blob([kept.bytes]));
+      await sleep(400);
+      if (!confirm(`What the unit holds now should be in your downloads as ${kept.name}.\n\nIs it there? OK starts writing to the unit.`)) { kept = null; return said("Nothing was changed.") }
+    }
+    wrote = [0, 1];
+    await unit.writeStore(want, found, (k, of) => { wrote = [k, of]; said(k < of ? `Putting back: ${k} of ${of} bytes. Leave the unit alone.` : "Written. Reading it all back…") });
+    said(`Put back, and every byte read back right. Now switch the unit off and on, so that it uses them. What was stored before is in ${kept.name}.`); kept = null;
+  } catch (e) {
+    said(!wrote ? `Nothing was changed: ${e.message}` : `${wrote[0] === wrote[1] ? "Everything was written, but it could not all be checked" : "Stopped part way, so the unit may hold a mixture"}: ${e.message} Leave the unit on, connect again and send the same file again: it carries on from there. What was stored before is in ${kept.name}.`);
+  }
+  finally { S.busy = false; $("syx").disabled = false; pollSoon() }
+}
 $("syx").onchange = async () => {
   const file = $("syx").files[0], said = t => $("dumpsaid").textContent = t; $("syx").value = "";
   if (!file) return;
@@ -1900,9 +1972,9 @@ $("syx").onchange = async () => {
   if (!list || !list.every(isDump)) return said("Not sent: not a complete Drum Station dump (cut short, too long, or something else).");
   if (!unit.isOpen) return said("Connect a unit, or the demo unit, first.");
   if (locked()) return;
-  const all = list.some(m => m.length === ALL), now = has14() ? (await unit.peek(0x21D, 1))[0] : null;
-  const what = all ? "This replaces ALL your stored programs."
-    : "A one-program dump goes to the program selected on the unit NOW" + (now === null ? "" : ` (${String(now).padStart(2, "0")})`) + ": if that is one of 25–39, it is replaced.";
+  if (list.some(m => m.length === ALL)) return list.length === 1 ? putBackAll(list[0], said) : said("Not sent: a dump of all programs must be alone in its file.");
+  const now = has14() ? (await unit.peek(0x21D, 1))[0] : null;
+  const what = "A one-program dump goes to the program selected on the unit NOW" + (now === null ? "" : ` (${String(now).padStart(2, "0")})`) + ": if that is one of 25–39, it is replaced.";
   if (!confirm(what + "\nThat happens with the Write switch on Enable. With Protect, nothing stored changes.\n\nSend?")) return;
   S.busy = true; $("syx").disabled = true;
   let sent = 0;
@@ -1977,6 +2049,7 @@ function hush() {
   if ($("saidspeech").textContent.startsWith("Saying it")) saidSpeech("Stopped.");
 }
 async function sayPhonemes(phonemes, note = "") {
+  if (locked()) return;
   const { events, unknown } = speechEvents(phonemes);
   if (unknown.length) return saidSpeech("No such sound: " + unknown.join(" ") + ". The list is below.");
   if (!events.length) return saidSpeech("Nothing to say." + note);
