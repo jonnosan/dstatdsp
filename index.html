@@ -768,17 +768,26 @@ Knobs show what this page last sent or heard, not what the program holds, until 
 <p class="dim">Part of a 1.3 unit’s board: only the program chip is in this photo. It was taken from behind the unit, so it is turned right round compared with the diagram. The sample chip is at the far end of the board. Yours may be labelled or laid out differently: count 14 pins a side.</p></div>
 
 <div class="card"><h3>2. Make your 1.4 image</h3><ol>
-<li>Read the old chip in your programmer as a 27C256 and save the file. Read it twice: the two must be the same. Keep this file and the chip.</li>
+<li>Read the old chip in your programmer as a 27C256 and save the file. Read it twice: the two must be the same, and match the old-chip checksum below. Keep this file and the chip.</li>
 <li>Choose the chip you will burn:<br><select id="chip"><option value="1">27C256, W27C256, SST27SF256 (32 KB)</option><option value="2">27C512, W27C512 (64 KB, the image twice)</option></select></li>
 <li>Choose your file:<br><input type="file" id="stock"></li>
 </ol>
 <p id="result" role="status" class="dim">The file stays in your browser: nothing is uploaded.</p>
 <p><a id="dl" hidden style="color:var(--acc);font-weight:700"></a></p></div>
 
+<div class="card"><h3>Expected checksums</h3>
+<p>Your programmer shows one of these after a read or a load. Compare it before you burn, and after verifying.</p>
+<table>
+<tr><th>Old chip, 1.3 (32 KB)</th><td>CRC32 <code>37FAE871</code><br>Sum of bytes <code>003345B1</code> (16-bit: <code>45B1</code>)<br>SHA-256 <code>3b5f864fd2138f09d5a0e890387760eddea7bed9336a2786b20335b5cc67a992</code></td></tr>
+<tr><th>Old chip, 1.2 (32 KB)</th><td>CRC32 <code>AB9A8654</code><br>Sum of bytes <code>003345B9</code> (16-bit: <code>45B9</code>)<br>SHA-256 <code>5a026df5a747447f3b9d65162ace9ef97a04092229fd0979598f335d134c3d7c</code></td></tr>
+<tr><th>New 1.4 image, for a 27C256 (32 KB)</th><td>CRC32 <code>F34E4EB5</code><br>Sum of bytes <code>00337F7F</code> (16-bit: <code>7F7F</code>)<br>SHA-256 <code>fbc18670a9af40bf72161a25b87738535a50854afb56eae47c97e0d86f510d54</code></td></tr>
+<tr><th>New 1.4 image, for a 27C512 (64 KB)</th><td>CRC32 <code>A5C3F257</code><br>Sum of bytes <code>0066FEFE</code> (16-bit: <code>FEFE</code>)<br>SHA-256 <code>6a5b0347a4bd8104c2e545931878b9e0f99360352ee05cf26d75b1df42961ddf</code></td></tr>
+</table></div>
+
 <div class="card"><h3>3. Burn and fit</h3><ol>
 <li>Put the spare chip in the programmer and choose its exact type.</li>
 <li>Blank check. If it is not blank: a W27C or SST27SF chip can be erased in the programmer; a plain 27C256 needs a UV eraser.</li>
-<li>Write the image you downloaded, then verify. Go on only if verify passes.</li>
+<li>Load the image you downloaded and compare its checksum with the one above. Write it, then verify. Go on only if verify passes.</li>
 <li>With the unit still unplugged, fit the new chip with the notch the same way as the old one. Check that no pin is bent under or outside the socket.</li>
 </ol></div>
 
