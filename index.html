@@ -782,10 +782,15 @@ Changes are to the sound being played; to keep them, store the program with WRIT
 <canvas id="scope" width="512" height="120" aria-label="The wave"></canvas>
 <div class="row"><button id="send">Send to the unit</button><button id="hit">Play the bass drum</button><button id="export">Save as .syx</button></div>
 <p class="dim">“Sine” is close to the original. For the exact original, switch off and on.</p><p id="wsaid" role="status"></p></div>
-<div class="card"><h3>Send a .syx file of sound data</h3>
+<div class="card"><h3>606 kit: a program of our own for the sound chip</h3>
+<p>Bass drum, snare and closed and open hi-hat in the style of a TR-606, synthesised in the sound chip from our own recipe: no samples, and nothing is changed in the unit’s memory chips. While it runs, those four sounds are the 606 and <b>the other drums are silent</b>. Velocity, level, pan and the separate outputs work as before. It lasts until you go back or switch off.</p>
+<div class="row"><button id="load606">Load the 606 kit</button><button id="stock606">Back to the stock sounds</button><button id="save606">Save as .syx</button></div>
+<div class="row"><button data-hit="BD">Bass drum</button><button data-hit="SD">Snare</button><button data-hit="Closed">Closed hat</button><button data-hit="Open">Open hat</button></div>
+<p id="said606" role="status"></p></div>
+<div class="card"><h3>Send a .syx file of sound data or a program</h3>
 <p><input type="file" id="code" accept=".syx"></p><p id="codesaid" role="status"></p>
 <div class="row"><button id="codesend" disabled>Send it</button></div>
-<p class="dim">Only files that write the sound chip’s data memory are accepted. A file from somewhere else can hang the unit until you switch it off and on. A .syx librarian can also send these files; leave at least 0.1 s between messages.</p></div></section>
+<p class="dim">Accepted: files that write the sound chip’s data memory, or load a program of your own the way the 606 kit does (program memory 1000 up, data 2000 up). A file from somewhere else can hang the unit until you switch it off and on. A .syx librarian can also send these files; leave at least 0.1 s between messages. It can’t check what arrived: if a program misbehaves after that, switch off and on.</p></div></section>
 
 <section data-name="Firmware">
 <div class="card"><h2>Before you start</h2>
@@ -863,7 +868,7 @@ Changes are to the sound being played; to keep them, store the program with WRIT
 
 <div class="card"><h3>Going back, and recovery</h3>
 <p>The unit is exactly as before once the old chip is back. The new firmware writes nothing to the unit’s memory on its own, so your programs stay.</p>
-<ol><li><b>Sounds odd after loading sound data:</b> switch off and on. Loaded sound data is gone at power-off.</li>
+<ol><li><b>Sounds odd after loading sound data or a program, or drums have gone silent:</b> switch off and on. Both are gone at power-off. (The 606 kit has only bass drum, snare and hi-hats.)</li>
 <li><b>Dark, garbled or stuck display:</b> switch off and unplug. Check the chip’s direction and every pin. Still wrong: refit the old chip.</li>
 <li><b>To remove the new firmware:</b> unplug, lift the new chip, fit the old one with the notch the same way, power on.</li></ol></div>
 <div class="card"><h3>Nothing happens?</h3><table>
@@ -889,7 +894,7 @@ Changes are to the sound being played; to keep them, store the program with WRIT
 <div class="card"><h2>Firmware</h2><p>Install, check, go back: the <a href="#Firmware" data-go="Firmware">Firmware</a> tab. The build in your unit is shown at the top of the page. Page version: <span id="pagever"></span>.</p></div>
 <div class="card"><h2>Limits</h2><ul><li>Level knobs have no MIDI control.</li><li>MODE and its functions, the WRITE switch and storing a program are done on the unit.</li>
 <li>Knobs on the unit send their movements; the page also re-reads the unit every second or two, so a change can take a moment.</li>
-<li>Loaded sound data is lost at power-off.</li></ul></div>
+<li>Loaded sound data and sound chip programs, the 606 kit included, are lost at power-off: the unit has no room to store them.</li></ul></div>
 <div class="card"><h2>Nothing happens?</h2><table>
 <tr><th>No sound</th><td>Unit’s volume and level knobs; audio cables; does the status at the top say connected?</td></tr>
 <tr><th>Not connected / did not answer</th><td>Stock firmware, cables both ways, the right ports, another program holding the port.</td></tr>
@@ -908,6 +913,7 @@ Changes are to the sound being played; to keep them, store the program with WRIT
 /*PATCH-START*/const PATCH={"stock":{"5a026df5a747447f3b9d65162ace9ef97a04092229fd0979598f335d134c3d7c":"1.2","3b5f864fd2138f09d5a0e890387760eddea7bed9336a2786b20335b5cc67a992":"1.3"},"patch":1,"keys":{"909":[224,0],"808":[208,0],"mode":[112,0],"9":[224,1],"-":[208,1],"0":[176,1],"+":[112,1],"1":[224,2],"2":[208,2],"3":[176,2],"4":[112,2],"5":[224,3],"6":[208,3],"7":[176,3],"8":[112,3]},"to13":[[218,25],[229,25],[239,25],[3977,13],[3982,13],[13943,254]],"runs":[[3413,"f67f6500"],[3977,"0e"],[3982,"0e"],[4282,"f67f79"],[12207,"7dc8"],[12216,"7e7a"],[12970,"f77dc2"],[20120,"7f88"],[22822,"f67d9e00"],[32157,"fff1018a03f6592af17d8a16568b8667f886f160860c568b7a67077a477a6f807af4f659554b7a568677f42f7a51478a6e8b8a567a8767f087f9d08704f1f08708877a8a66877a6667567a86670f86f9008620f9018622567a8767f087f9a08721f9d0872ef9f0872af1028611568a74f67e19568a73f67e19568a72497af4f659415672705673713870368a497289ee4973f4f90286312e730cf77e715674a8568aa7f67e59f9038624f77e715674a85675a7f70e135700a8568aa7f70e1367f07a6f027af67e29568a74f67e19568a75f67e195673a85672a7f60e002f7a32567a764b7a56768767f087567686670f86f9808720f990874df9c08749f9e08735f102867df9b0871ef9a08723f9d0871ff4f6597df77f20570e86f77f51570186f77f51f67f195672705673713870fdf77f42f67f19f1038648567393567294567495f67ecdf1038638f77f425672705673713a7056768767f087f9c0870f3786f77f51e74174f10074f4f67f19318600fef77f51e74174f10074f2"],[32538,"f786f7584cf457067533927f318600fef7584ce74175f10075f256768647866707866f7086f6584cf77f20567386f77f51567286f67f515686874786670f86f7584c670f87568786f6584cdf37876293878a096b0f866e94866b0f863686f4289503f610c52c0203f610bdf610c5f70d2a2995036f8086f4f0002029027d"]],"sha256":"fdce3717f8584fb74d2961a79a6ca28a30362737281a54f4e9c57a8ce9c7a08e"};/*PATCH-END*/
 
 const CCMAP={"20":[59,127,0,64,99],"21":[60,15,0,4,8],"22":[60,240,0,128,240],"23":[55,127,0,64,127],"24":[57,127,0,64,127],"25":[58,127,0,64,127],"26":[73,127,0,64,99],"27":[74,15,0,4,8],"28":[74,240,0,128,240],"29":[69,127,0,64,127],"30":[71,127,0,64,127],"31":[72,127,0,64,127],"33":[84,15,0,4,8],"34":[84,240,0,128,240],"35":[80,127,0,64,127],"36":[82,127,0,64,127],"38":[94,15,0,4,8],"39":[94,240,0,128,240],"40":[90,127,0,64,127],"41":[92,127,0,64,127],"43":[104,15,0,4,8],"44":[104,240,0,128,240],"45":[100,127,0,64,127],"46":[102,127,0,64,127],"47":[64,15,0,4,8],"48":[61,127,0,64,127],"49":[68,15,0,4,8],"50":[65,127,0,64,127],"51":[108,15,0,4,8],"52":[108,240,0,128,240],"53":[105,127,0,64,127],"54":[79,15,0,4,8],"55":[75,127,0,64,127],"56":[77,127,0,64,127],"57":[89,15,0,4,8],"58":[85,127,0,64,127],"59":[87,127,0,64,127],"60":[99,15,0,4,8],"61":[96,127,0,64,127],"62":[97,127,0,64,127],"63":[120,15,0,4,8],"64":[120,240,0,128,240],"65":[117,127,0,64,127],"66":[116,15,0,4,8],"67":[116,240,0,128,240],"68":[113,127,0,64,127],"69":[112,15,0,4,8],"70":[112,240,0,128,240],"71":[109,127,0,64,127],"72":[124,15,0,4,8],"73":[121,127,0,64,127],"74":[128,15,0,4,8],"75":[125,127,0,64,127],"76":[0,127,0,64,127],"77":[2,127,0,64,127],"78":[3,127,0,64,127],"79":[10,127,0,64,127],"80":[12,127,0,64,127],"81":[13,127,0,64,127],"83":[24,15,0,4,8],"84":[24,240,0,128,240],"85":[20,127,0,64,127],"86":[22,127,0,64,127],"88":[29,15,0,4,8],"89":[29,240,0,128,240],"90":[25,127,0,64,127],"91":[27,127,0,64,127],"93":[39,15,0,4,8],"94":[39,240,0,128,240],"95":[35,127,0,64,127],"96":[37,127,0,64,127],"97":[9,15,0,4,8],"98":[6,127,0,64,127],"99":[19,15,0,4,8],"100":[16,127,0,64,127],"101":[34,240,0,128,240],"102":[30,127,0,64,127],"103":[32,127,0,64,127],"104":[50,127,0,64,127],"105":[4,127,0,64,99],"106":[5,15,0,4,8],"107":[5,240,0,128,240],"108":[14,127,0,64,99],"109":[15,15,0,4,8],"110":[15,240,0,128,240],"111":[34,15,0,4,8],"112":[54,15,0,4,8],"113":[52,127,0,64,127],"114":[44,15,0,4,8],"115":[40,127,0,64,127],"116":[42,127,0,64,127],"117":[49,15,0,4,8],"118":[45,127,0,64,127],"119":[47,127,0,64,127]};
+const KIT606=[4194304,9568304,4194304,9568336,4194304,9568352,4194304,9568368,4194304,9568512,4194304,9568544,4194304,9568576,4194304,9568608,4194304,9568528,4194304,9568560,4194304,9568592,4194304,9568624,4194304,9568640,4194304,9568656,4194304,9568768,4194304,9568784,4194304,9568800,4194304,9568816,4194304,9568832,4194304,9568848,4194304,9568864,4194304,9568880,4194304,9568896,4194304,9568912,4194304,9568928,4194304,9568944,4455648,9568768,4455616,9568800,4455648,9568832,4455616,9568864,4455648,9568896,4455616,9568928,8650208,9568320,8642320,2258959,1639456,4194304,9690896,8650208,8519748,9568320,2261007,852042,2326543,9568314,1641552,8519728,4194340,2326543,1639920,8585856,9568768,8585872,9568784,8585888,9568800,8585904,9568816,5242864,9568512,4194304,9568640,8519728,4196356,2326543,1640176,8589056,9568768,8589072,9568784,8589088,9568800,8589104,9568816,5242864,9568512,4194304,9568640,8519728,4194324,2326543,1640464,8585232,9568832,8585248,9568848,8585264,9568864,8585280,9568880,5242864,9568544,5242864,9568576,4194304,9568656,8519728,4195332,2326543,1640752,8588544,9568832,8588560,9568848,8588576,9568864,8588592,9568880,5242864,9568544,5242864,9568576,4194304,9568656,8519728,4194564,2326543,1641152,8587776,9568896,8587792,9568912,8587808,9568928,8587824,9568944,8587872,4718596,2326543,1641089,5242864,9568608,4195152,9568368,1641167,4898816,9568608,4194416,9568368,8519728,4194820,2326543,1641552,8588160,9568896,8588176,9568912,8588192,9568928,8588208,9568944,8588272,4456452,2326543,1641489,5242864,9568608,4195152,9568368,1641567,4898816,9568608,4194416,9568368,8519762,4597078,2154511,851979,4415892,2252815,9568346,991999,851983,8519780,2285583,852026,9569034,4666167,2140431,2253839,9568362,8519936,2258959,1642272,8520064,4195508,2252815,9568650,987896,4214788,2254351,854026,7340080,8519943,2140431,852028,3801600,1905663,8519938,4194678,2154511,8519952,852043,2285583,9568538,8519936,852044,2277391,9568522,8519968,8520004,2334735,1643120,8520080,4199060,2252815,9568666,987896,4214788,2254351,854026,7340080,8519975,2140431,852028,992511,9569055,8520451,8520007,2140431,852028,992511,851983,8520468,789504,2252815,788480,852026,3801664,1905663,8519970,4195254,2154511,8519984,852043,2285583,9568570,8519968,852044,2277391,9568554,8520002,4195110,2154511,8520016,852043,2285583,9568602,8520000,852044,2277391,9568586,8520032,2258959,1643440,8520451,8520039,2140431,852028,3801728,1905663,8520034,8519798,2154511,8520048,852043,2285583,9568634,8520032,852044,2277391,9568618,8519712,2258959,1639456,1574559,789504,7340032,853040,7340144,2140431,6291535,2253839,6815919,7340032,853040,7340144,2140431,6291535,2253839,6815919,788480,655375];
 // The controls and where each one sits in the unit's 140-byte edit buffer (data 0x0100). CC numbers are the manual's
 // controller map; CCMAP (ccmap.json) holds, for each: [offset, bit mask, field at 0, at 64, at 127], measured.
 const KIT = {
@@ -1017,6 +1023,19 @@ function meaningOf(dir, m) {
   return "unknown";
 }
 
+// A sound chip program of our own runs from 1000 in program memory, its data at 2000-2FFF, and is entered by
+// patching program word 0069, the start of the stock loop. Data word 2002 tells it to leave.
+const LOOP = 0x69, STOCK_WORD = 0x83DF10, ENTRY = 0x1000, LEAVE = 0x2002, dspJump = 0x18000F | ENTRY << 4;
+const dspData = (at, words) => [at >> 8, at & 255, ...words.flatMap(w => at & 0x4000 ? [w >> 8 & 255, w & 255] : [w >> 16 & 255, w >> 8 & 255, w & 255])];
+const dspMessage = data => [...HEAD, 0x67, ...nib(data), 0xF7];
+const dspStop = () => [dspData(LOOP, [STOCK_WORD]), dspData(0x4000 | LEAVE, [1])];
+// The messages of a whole program, without the switch-over word.
+function dspProgram(words) {
+  const list = [dspData(0x4000 | 0x2000, [0, 0, 0])];
+  for (let k = 0; k < words.length; k += 32) list.push(dspData(ENTRY + k, words.slice(k, k + 32)));
+  return list;
+}
+
 class Unit {
   constructor() { this.inp = null; this.out = null; this.waiting = null; this.queue = Promise.resolve(); this.onmessage = null; this.demo = false }
   async open(inp, out, demo) {
@@ -1082,6 +1101,29 @@ class Unit {
       await this.ask(0x65, [a >> 8, a & 255, ...part.flatMap(w => [(w >> 8) & 255, w & 255])], { group, fits: d => d.length === 2 && d[0] * 256 + d[1] === end });
     }
   }
+  // Sound chip writes on 1.4p1: the data bytes of each command 67, then the unit's running check of them.
+  async checked(list, group) {
+    await this.exchange(0x62, [0, 0x66, 0, 0], { fits: d => d.length === 2 && d[1] === 0x68 });
+    let one = 0, two = 0;
+    for (const data of list) {
+      for (const b of data) { one = (one + b) & 255; two = (two + one) & 255 }
+      const m = dspMessage(data);
+      this.send(m, group); await sleep(m.length / 3 + 20);
+    }
+    const [r1, r2] = (await this.exchange(0x61, [0, 0x66, 2], { fits: d => d.length === 4 && d[1] === 0x66 })).slice(2);
+    if (r1 !== one || r2 !== two) throw new Error("The unit did not receive all of it.");
+  }
+  // Start a sound chip program: stop any running one, write it while the stock one plays, then switch over.
+  loadProgram(list, group = "sound chip program") {
+    return this.queued(async () => {
+      await this.checked(dspStop(), group);
+      await this.checked(list, group);
+      await this.checked([dspData(0x4000 | LEAVE, [0])], group);     // whatever the file left there
+      try { await this.checked([dspData(LOOP, [dspJump])], group) }
+      catch (e) { try { await this.checked(dspStop(), group) } catch {} throw e }
+    });
+  }
+  stopProgram(group = "sound chip program") { return this.queued(() => this.checked(dspStop(), group)) }
   note(channel, note, velocity = 100, ms = 200) {
     this.send([0x90 + channel - 1, note, velocity]);
     setTimeout(() => this.out && this.send([0x80 + channel - 1, note, 0]), ms);
@@ -1162,6 +1204,13 @@ function makeDemo(stock) {
       } else { s = audio.createOscillator(); s.frequency.setValueAtTime(freq * 1.5, now); s.frequency.exponentialRampToValueAtTime(freq, now + .05) }
       const g = out(pan); s.connect(g); decay(g, level, t); s.start(now); s.stop(now + t);
     };
+    if (demo.program) {                 // an imitation of the 606 kit: only its four sounds
+      if (note === 36 || note === 24) tone(50, .8, .25, 64);
+      else if (note === 38 || note === 26) { tone(200, .35, .1, 64); noise(1800, "highpass", .3, .12, 64) }
+      else if ([42, 30].includes(note)) noise(7000, "highpass", .25, .07, 64);
+      else if ([46, 34].includes(note)) noise(7000, "highpass", .2, .5, 64);
+      return;
+    }
     if (note === 36 || note === 24) {
       // the 909 kick is the one that uses the wave in the sound chip
       const t = .15 + get(0, "BD", "Decay", 64) / 127;
@@ -1191,6 +1240,8 @@ function makeDemo(stock) {
     }
     if (cmd === 0x62) { ram.set(d.slice(2), at); const end = at + d.length - 2; return reply([end >> 8, end & 255]) }
     if (cmd === 0x65 || cmd === 0x67) for (const b of d) { ram[0x66] = (ram[0x66] + b) & 255; ram[0x67] = (ram[0x67] + ram[0x66]) & 255 }
+    // A program of our own: the demo only notes whether the stock loop has been patched to jump to it.
+    if ((cmd === 0x65 || cmd === 0x67) && at === LOOP && d.length === 5) demo.program = d[2] * 65536 + d[3] * 256 + d[4] === dspJump;
     if ((cmd === 0x65 || cmd === 0x67) && at & 0x4000) {
       let a = at & 0x3FFF;
       for (let i = 2; i + 1 < d.length; i += 2) dsp[a++] = d[i] * 256 + d[i + 1];
@@ -1210,7 +1261,7 @@ function makeDemo(stock) {
     },
   };
   const demo = {
-    inp, out, stock: !!stock, played: [], received: null, dsp, ram,
+    inp, out, stock: !!stock, played: [], received: null, dsp, ram, program: false,
     // What a person at the unit would do.
     turnKnob(cc, value) { setControl(ram.subarray(0x100, 0x100 + BUFFER), cc, value); ram[0x6F] = 0; later([0xB0 + ram[0x21E] - 1, cc, value]) },
     pickProgram(p) { load(p); show(); later([0xC0 + ram[0x21E] - 1, p]) },
@@ -1227,9 +1278,9 @@ let demo = null, access = null;
 const S = { fw: null, buffer: null, prog: 0, kitBit: 1, drum: 0, channel: 10, kit: 909, misses: 0, busy: false, held: null, heardAt: 0, seg: null, led: null, lastDrum: null, hold: false, write: false, typed: "" };
 
 // Things not yet tried on a real unit through this page. A label goes when the test has been done.
-const UNTESTED = { check: false, follow: true, knobs: false, programs: false, files: false, dumps: true, waves: false, syx: false, audition: false };
+const UNTESTED = { check: false, follow: true, knobs: false, programs: false, files: false, dumps: true, waves: false, syx: false, audition: false, kit606: false };
 function labels() {
-  for (const [id, key] of [["check", "check"], ["k909", "knobs"], ["pgo", "programs"], ["save", "files"], ["listen", "dumps"], ["send", "waves"], ["codesend", "syx"], ["audition", "audition"], ["source", "follow"]]) {
+  for (const [id, key] of [["check", "check"], ["k909", "knobs"], ["pgo", "programs"], ["save", "files"], ["listen", "dumps"], ["send", "waves"], ["codesend", "syx"], ["audition", "audition"], ["source", "follow"], ["load606", "kit606"]]) {
     const el = $(id); el.parentNode.querySelectorAll(`[data-u="${id}"]`).forEach(n => n.remove());
     if (UNTESTED[key] && !unit.demo) el.insertAdjacentHTML("afterend", `<span class="untested" data-u="${id}" title="not yet tried on a real unit through this page">untested</span>`);
   }
@@ -1669,6 +1720,19 @@ for (const [id, label] of [["sine", "Sine"], ["drive", "Drive"], ["triangle", "T
   $("waves").append(b);
 }
 $("drive").oninput = () => { $("driveval").textContent = $("drive").value; scope() };
+async function runSoundProgram(run, done, said) {
+  if (!has14() || !unit.demo && unit.patch < 1) return said("A sound chip program needs a unit on firmware 1.4p1, or the demo unit.");
+  if (locked()) return;
+  S.busy = true; said("Sending…");
+  try { await run(); said(done) }
+  catch (e) { said(e.message + " Switch the unit off and on, then connect and try again.") }
+  finally { S.busy = false; pollSoon() }
+}
+const said606 = t => $("said606").textContent = t;
+$("load606").onclick = () => runSoundProgram(() => unit.loadProgram(dspProgram(KIT606)), "The 606 kit is running. The unit can’t be asked about this: it stays until you go back or switch it off.", said606);
+$("stock606").onclick = () => runSoundProgram(() => unit.stopProgram(), "The stock sounds are back.", said606);
+$("save606").onclick = () => download("drumstation-606-kit.syx", Uint8Array.from([...dspStop(), ...dspProgram(KIT606), dspData(LOOP, [dspJump])].flatMap(dspMessage)));
+document.querySelectorAll("[data-hit]").forEach(b => b.onclick = () => play(padNote(b.dataset.hit, 909)));
 async function sendTables(tables, said) {
   if (!has14()) return said("Loading sound data needs a unit on firmware 1.4, or the demo unit.");
   if (locked()) return;
@@ -1688,20 +1752,43 @@ $("code").onchange = async () => {
   pending = null; $("codesend").disabled = true;
   if (!file) return;
   if (file.size > 200000) return said("Not used: too big to be a sound data file.");
-  const list = messages(new Uint8Array(await file.arrayBuffer())), tables = [];
+  const list = messages(new Uint8Array(await file.arrayBuffer())), tables = [], code = [];
+  let start = false, stops = false, entry = false;
+  const other = "Not used: the file has something other than sound chip writes in it, or writes where it may not.";
   for (const m of list || []) {
     const d = m.slice(7, -1), bytes = unNib([...d]), at = bytes[0] * 256 + bytes[1];
-    const ok = HEAD.every((v, i) => m[i] === v) && (m[6] === 0x65 || m[6] === 0x67) && d.length % 2 === 0 && d.every(n => n < 16) && bytes.length >= 4 && bytes.length % 2 === 0 && at >= 0x4000 && (at & 0x3FFF) + (bytes.length - 2) / 2 <= 0x3FE0;
-    if (!ok) return said("Not used: the file has something other than sound data writes in it.");
-    const words = []; for (let i = 2; i < bytes.length; i += 2) words.push(bytes[i] * 256 + bytes[i + 1]);
-    tables.push([at & 0x3FFF, words]);
+    const ok = HEAD.every((v, i) => m[i] === v) && (m[6] === 0x65 || m[6] === 0x67) && d.length % 2 === 0 && d.every(n => n < 16) && bytes.length >= 4;
+    if (!ok) return said(other);
+    if (at >= 0x4000) {
+      if (bytes.length % 2 || at >= 0x8000 || (at & 0x3FFF) + (bytes.length - 2) / 2 > 0x3FE0) return said(other);
+      const words = []; for (let i = 2; i < bytes.length; i += 2) words.push(bytes[i] * 256 + bytes[i + 1]);
+      tables.push([at & 0x3FFF, words]);
+      code.push([...bytes]);
+    } else {
+      if ((bytes.length - 2) % 3) return said(other);
+      const n = (bytes.length - 2) / 3, word = bytes[2] * 65536 + bytes[3] * 256 + bytes[4];
+      if (at === LOOP && n === 1 && (word === STOCK_WORD || word === dspJump)) { if (word === dspJump) start = true; else stops = true; continue }
+      if (at < ENTRY || at + n > 0x4000) return said(other);
+      code.push([...bytes]); tables.program = true; entry ||= at === ENTRY;
+    }
+  }
+  // A program: its own memory only, and it must say where it starts. The page adds the stop and the switch-over itself.
+  if (stops && !start) return said("Not used: this file only stops a program. Use “Back to the stock sounds” above.");
+  if (start || tables.program) {
+    if (!start || !entry || tables.some(([at, w]) => at < 0x2000 || at + w.length > 0x3000)) return said(other);
+    pending = { code }; $("codesend").disabled = false;
+    return said(`${file.name}: a sound chip program, ${code.length} messages.`);
   }
   if (!tables.length) return said("Not used: not a .syx file of sound data.");
   pending = tables; $("codesend").disabled = false;
   const total = tables.reduce((n, t) => n + t[1].length, 0);
   said(`${file.name}: ${total} words in ${tables.length} messages, at ${tables[0][0].toString(16)} onwards.`);
 };
-$("codesend").onclick = () => pending && sendTables(pending, t => $("codesaid").textContent = t);
+$("codesend").onclick = () => {
+  const said = t => $("codesaid").textContent = t;
+  if (pending && pending.code) return runSoundProgram(() => unit.loadProgram(pending.code), "The program was sent and started. “Back to the stock sounds” works if the program watches data word 2002; if not, switch off and on.", said);
+  return pending && sendTables(pending, said);
+};
 
 // ---- firmware: make the image from the owner's own chip, and check the unit
 const hexOf = async b => [...new Uint8Array(await crypto.subtle.digest("SHA-256", b))].map(x => x.toString(16).padStart(2, "0")).join("");

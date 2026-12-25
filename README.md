@@ -4,7 +4,7 @@
 
 Page: <https://dstatdsp.jamtronix.com>. Its Firmware tab makes the image from your own chip, gives the steps to fit
 it, and checks it over MIDI. The other tabs play and edit the unit, follow it, save sounds and dumps, and load new bass drum
-waves; a demo unit does all of it with nothing connected.
+waves and a 606 kit of our own that runs on the sound chip; a demo unit does all of it with nothing connected.
 
 Firmware 1.4 is a change to the 1.2 or 1.3 program: a small SysEx monitor (ping, peek, poke, call, program-ROM read,
 DSP memory write) over the end of the built-in demo song. `patch/build.py` is its source and holds no Novation image.
