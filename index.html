@@ -817,7 +817,7 @@ Changes are to the sound being played; to keep them, store the program with WRIT
 <li>When the page says “all programs, complete”, press <b>Save what arrived</b> and check the file is on your disk.</li></ol>
 <p><b>Risks:</b> static or a bent pin can damage a chip; a chip the wrong way round can be destroyed. The unit runs from an external power supply: unplug it before opening. Everything here is at your own risk.</p></div>
 
-<div class="card"><h2>Put firmware 1.4p2 on your Drum Station</h2>
+<div class="card"><h2>Put firmware 1.4p2 on your Drum Station</h2><p class="dim">What it changes, and how: <a href="https://github.com/jonnosan/dstatdsp/tree/main/patch" target="_blank" rel="noopener noreferrer">the firmware’s source</a>.</p>
 <p>For a Drum Station with OS 1.2 or 1.3. It takes about half an hour. Your old chip is the way back, so keep it safe. At your own risk. The steps were done with this build on one 1.3 unit, from this page. That unit got a <b>27C512</b>. Not yet tried: the 32 KB chip types, a 1.2 unit, and putting the old chip back. If you already have 1.4, do the same steps with your <b>original</b> chip’s file and a new or erased chip.</p>
 <h3>You need</h3>
 <ul>
@@ -902,7 +902,7 @@ Changes are to the sound being played; to keep them, store the program with WRIT
 </section>
 
 <section data-name="MIDI log"><div class="card">
-<div class="row"><button id="clear">Clear</button><button id="copy">Copy as text</button><label class="dim"><input type="checkbox" id="showAll"> show every poll</label></div>
+<div class="row"><button id="clear">Clear</button><button id="copy">Copy as text</button> <a data-bug href="https://github.com/jonnosan/dstatdsp/issues/new" target="_blank" rel="noopener noreferrer">Report a bug</a><label class="dim"><input type="checkbox" id="showAll"> show every poll</label></div>
 <div class="log" id="log"></div></div></section>
 
 <section data-name="Help">
@@ -919,17 +919,18 @@ Changes are to the sound being played; to keep them, store the program with WRIT
 <div class="card"><h2>Nothing happens?</h2><table>
 <tr><th>No sound</th><td>Unit’s volume and level knobs; audio cables; does the status at the top say connected?</td></tr>
 <tr><th>Not connected / did not answer</th><td>Stock firmware, cables both ways, the right ports, another program holding the port.</td></tr>
-<tr><th>One side only</th><td>The drum is probably panned: set Pan to centre.</td></tr></table></div>
+<tr><th>One side only</th><td>The drum is probably panned: set Pan to centre.</td></tr><tr><th>Still stuck</th><td><a data-bug href="https://github.com/jonnosan/dstatdsp/issues/new" target="_blank" rel="noopener noreferrer">Report a bug</a> on GitHub, with the MIDI log pasted in.</td></tr></table></div>
 <div class="card"><h2>More</h2><p>Writing your own sound chip program: the <a href="https://github.com/jonnosan/dstatdsp/tree/main/dsp">guide and SH-101 demo</a>. Source, the patch and how it works: <a href="https://github.com/jonnosan/dstatdsp">github.com/jonnosan/dstatdsp</a>. The maker’s manual is on Novation’s downloads site.</p></div>
 <div class="card"><h2>Credits</h2>
-<p>Made by Jonno.</p>
+<p>Made by Jonno Downes.</p>
 <p>Worked out with <a href="https://github.com/amorgan101010/drumstation-emulator">drumstation-emulator</a> by Aileen Morgan (GPL-3.0-or-later), the <a href="https://github.com/mamedev/mame">MAME</a> Drum Station driver and CPU cores (BSD-3-Clause and GPL-2.0-or-later), and <a href="https://github.com/cryan209/modem-dsp-emu">modem-dsp-emu</a>. The page uses none of their code.</p>
 <p>The speech mode looks words up in the <a href="https://github.com/cmusphinx/cmudict">CMU Pronouncing Dictionary</a>, copyright © 1993–2015 Carnegie Mellon University (BSD-2-Clause, <a href="https://github.com/cmusphinx/cmudict/blob/master/LICENSE">licence</a>: provided “as is”, without warranty of any kind).</p>
 <p>This page and its patch are MIT licensed. No Novation firmware image is included.</p>
 <p class="dim">Not made or endorsed by Novation. Drum Station is Novation’s name; TR-808 and TR-909 are Roland’s.</p></div>
-<div class="card"><h2>Privacy</h2><p>The page sends nothing anywhere. Files you choose stay in your browser. The only thing it keeps after you close it is which two MIDI ports you used last, in this browser; clearing the site’s data removes that.</p></div>
+<div class="card"><h2>Privacy</h2><p>The page sends nothing anywhere. Files you choose stay in your browser. The only thing it keeps after you close it is which two MIDI ports you used last, in this browser; clearing the site’s data removes that. “Report a bug” opens a form on GitHub with the page’s version, the firmware and the browser filled in; nothing is sent until you submit it there.</p></div>
 </section>
 </main>
+<footer class="dim"><b><a data-bug href="https://github.com/jonnosan/dstatdsp/issues/new" target="_blank" rel="noopener noreferrer">Report a bug</a></b> · Source code: <a href="https://github.com/jonnosan/dstatdsp/tree/main/patch" target="_blank" rel="noopener noreferrer">the firmware</a> · <a href="https://github.com/jonnosan/dstatdsp" target="_blank" rel="noopener noreferrer">this page</a> · <a href="https://github.com/jonnosan/jtx-undocumented-midi-details/tree/main/drum-station" target="_blank" rel="noopener noreferrer">technical notes</a></footer>
 <script>
 "use strict";
 /*PATCH-START*/const PATCH={"stock":{"5a026df5a747447f3b9d65162ace9ef97a04092229fd0979598f335d134c3d7c":"1.2","3b5f864fd2138f09d5a0e890387760eddea7bed9336a2786b20335b5cc67a992":"1.3"},"patch":2,"keys":{"909":[224,0],"808":[208,0],"mode":[112,0],"9":[224,1],"-":[208,1],"0":[176,1],"+":[112,1],"1":[224,2],"2":[208,2],"3":[176,2],"4":[112,2],"5":[224,3],"6":[208,3],"7":[176,3],"8":[112,3]},"to13":[[218,25],[229,25],[239,25],[3977,13],[3982,13],[13943,254]],"runs":[[3413,"f67f6500"],[3977,"0e"],[3982,"0e"],[4282,"f67f79"],[12207,"7dc8"],[12216,"7e7a"],[12272,"7fbd"],[12341,"f67fa5"],[12369,"f77f92"],[12970,"f77dc2"],[20120,"7f88"],[21689,"7fd3"],[22822,"f67d9e00"],[32157,"fff1018a03f6592af17d8a16568b8667f886f160860c568b7a67077a477a6f807af4f659554b7a568677f42f7a51478a6e8b8a567a8767f087f9d08704f1f08708877a8a66877a6667567a86670f86f9008620f9018622567a8767f087f9a08721f9d0872ef9f0872af1028611568a74f67e19568a73f67e19568a72497af4f659415672705673713870368a497289ee4973f4f90286312e730cf77e715674a8568aa7f67e59f9038624f77e715674a85675a7f70e135700a8568aa7f70e1367f07a6f027af67e29568a74f67e19568a75f67e195673a85672a7f60e002f7a32567a764b7a56768767f087567686670f86f9808720f990874df9c08749f9e08735f102867df9b0871ef9a08723f9d0871ff4f6597df77f20570e86f77f51570286f77f51f67f195672705673713870fdf77f42f67f19f1038648567393567294567495f67ecdf1038638f77f425672705673713a7056768767f087f9c0870f3786f77f51e74174f10074f4f67f19318600fef77f51e74174f10074f2"],[32538,"f786f7584cf457067533eb7f318600fef7584ce74175f10075f256768647866707866f7086f6584cf77f20567386f77f51567286f67f515686874786670f86f7584c670f87568786f6584cdf37876293878a096b0f866e94866b0f863686f4289503f610c52c0203f610bdf610c5f70d2a2995036f8086f457e0a7f77fe5568aa8568ba7f70e13338b01f457e1a7f77fe5568aa8568ba7f70e133d8a5f937005f6303bf1e0860f57e2a7f77fe5568ba8568aa7f70e13f62f7357e1a7f77fe556a1a856a2a7f70e13f63349577da8f60e00f0002029027d"]],"sha256":"f48c4ed53ad85f284113409b3915ce2be712c57086c99990d3acdfbb54d455ab"};/*PATCH-END*/
@@ -2225,6 +2226,14 @@ function drawLog() {
 }
 midiLog.onchange = () => { if (!logDue) { logDue = true; setTimeout(() => { logDue = false; drawLog() }, 200) } };
 $("clear").onclick = () => midiLog.clear();
+// A new GitHub issue with the page, the firmware and the browser filled in. No port names. Nothing goes until its writer submits it.
+function bugReport() {
+  const firmware = !unit.isOpen ? "no unit connected" : (S.fw ? `1.4${S.fw.patch ? "p" + S.fw.patch : ""}` : "no answer (original firmware?)") + (unit.demo ? ", demo unit" : "");
+  const body = ["**What happened:**", "", "", "**What I expected:**", "", "", "**What I did, step by step:**", "", "", "**MIDI log** (on the page: the MIDI log tab, copy it there, paste it here):", "", "", "---",
+    `Page: Drum Station, ${VERSION}`, `Firmware: ${firmware}`, `Browser: ${navigator.userAgent}`].join("\n");
+  return "https://github.com/jonnosan/dstatdsp/issues/new?body=" + encodeURIComponent(body);
+}
+document.querySelectorAll("[data-bug]").forEach(a => a.onclick = () => { a.href = bugReport() });
 $("copy").onclick = () => navigator.clipboard.writeText(`Drum Station page ${VERSION}; ${$("status").textContent}; ${navigator.userAgent}\n` + midiLog.text()).then(() => say("Log copied."), () => say("Could not copy: select the text instead."));
 $("showAll").onchange = () => midiLog.showAll = $("showAll").checked;
 

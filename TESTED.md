@@ -18,7 +18,7 @@ firmware in an emulator; "demo" is the page's pretend unit.
 | Putting a dump of all programs back, with 1.4 | unit | works: written byte by byte, every byte read back. 2 bytes differed in the page's run; 893 by the same method from a script |
 | The same dump sent as one long message | unit | **failed**: bytes were lost on the way, garbage was stored and the unit hung until switched off and on. The page does not do this |
 | Sending a one-program dump to the unit | demo | not yet tried with a real unit |
-| The drawn Select switches follow the unit's | unit | tom read right; the others not yet checked |
+| The drawn Select switches follow the unit's | unit | works, by eye |
 | Bass drum waves | unit | work |
 | 606 kit: loads, its drums sound, settings restored | unit, recorded | works |
 | Speech: loads, talks, pitch, stop | unit, recorded | works |

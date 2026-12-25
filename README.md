@@ -54,7 +54,7 @@ data memory, for a program of yours to play: see [`dsp/`](dsp/).
 
 ## Credits
 
-Made by Jonno. Worked out with [drumstation-emulator](https://github.com/amorgan101010/drumstation-emulator) by Aileen
+Made by Jonno Downes. Worked out with [drumstation-emulator](https://github.com/amorgan101010/drumstation-emulator) by Aileen
 Morgan (GPL-3.0-or-later), the [MAME](https://github.com/mamedev/mame) Drum Station driver and CPU cores (BSD-3-Clause
 and GPL-2.0-or-later) and [modem-dsp-emu](https://github.com/cryan209/modem-dsp-emu); none of their code is used here,
 except that the assembler's syntax and encodings come from MAME's disassembler (`dsp/MAME-LICENSE.txt`). Speech looks
