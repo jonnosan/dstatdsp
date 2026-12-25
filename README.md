@@ -36,6 +36,10 @@ Roland's.
 
 The page’s speech mode uses the CMU Pronouncing Dictionary (BSD-2-Clause, `CMUDICT-LICENSE.txt`).
 
+## Writing your own sound chip program
+
+[`dsp/`](dsp/) has a guide, the assembler, a first program and an SH-101 style synth as the worked demo.
+
 ## Notes for a sound chip program (1.4p2)
 
 Each message on the unit’s channel is also written to one word of the sound chip’s data memory. A program writes `FFFF`

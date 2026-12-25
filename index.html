@@ -800,7 +800,7 @@ Changes are to the sound being played; to keep them, store the program with WRIT
 <div class="card"><h3>Send a .syx file of sound data or a program</h3>
 <p><input type="file" id="code" accept=".syx"></p><p id="codesaid" role="status"></p>
 <div class="row"><button id="codesend" disabled>Send it</button></div>
-<p class="dim">Accepted: files that write the sound chip’s data memory, or load a program of your own the way the 606 kit does (program memory 1000 up, data 2000 up). A file from somewhere else can hang the unit until you switch it off and on. A .syx librarian can also send these files; leave at least 0.1 s between messages. It can’t check what arrived: if a program misbehaves after that, switch off and on.</p></div></section>
+<p class="dim">Accepted: files that write the sound chip’s data memory, or load a program of your own the way the 606 kit does (program memory 1000 up, data 2000 up). To write your own program, see the <a href="https://github.com/jonnosan/dstatdsp/tree/main/dsp">guide, assembler and SH-101 demo</a>. A file from somewhere else can hang the unit until you switch it off and on. A .syx librarian can also send these files; leave at least 0.1 s between messages. It can’t check what arrived: if a program misbehaves after that, switch off and on.</p></div></section>
 
 <section data-name="Firmware">
 <div class="card"><h2>Before you start</h2>
@@ -910,7 +910,7 @@ Changes are to the sound being played; to keep them, store the program with WRIT
 <tr><th>No sound</th><td>Unit’s volume and level knobs; audio cables; does the status at the top say connected?</td></tr>
 <tr><th>Not connected / did not answer</th><td>Stock firmware, cables both ways, the right ports, another program holding the port.</td></tr>
 <tr><th>One side only</th><td>The drum is probably panned: set Pan to centre.</td></tr></table></div>
-<div class="card"><h2>More</h2><p>Source, the patch and how it works: <a href="https://github.com/jonnosan/dstatdsp">github.com/jonnosan/dstatdsp</a>. The maker’s manual is on Novation’s downloads site.</p></div>
+<div class="card"><h2>More</h2><p>Writing your own sound chip program: the <a href="https://github.com/jonnosan/dstatdsp/tree/main/dsp">guide and SH-101 demo</a>. Source, the patch and how it works: <a href="https://github.com/jonnosan/dstatdsp">github.com/jonnosan/dstatdsp</a>. The maker’s manual is on Novation’s downloads site.</p></div>
 <div class="card"><h2>Credits</h2>
 <p>Made by Jonno.</p>
 <p>Worked out with <a href="https://github.com/amorgan101010/drumstation-emulator">drumstation-emulator</a> by Aileen Morgan (GPL-3.0-or-later), the <a href="https://github.com/mamedev/mame">MAME</a> Drum Station driver and CPU cores (BSD-3-Clause and GPL-2.0-or-later), and <a href="https://github.com/cryan209/modem-dsp-emu">modem-dsp-emu</a>. The page uses none of their code.</p>
