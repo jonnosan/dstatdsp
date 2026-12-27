@@ -49,7 +49,7 @@ export function oldPage() {
   // the maker's files play no part: kit606 and speech are our own programs
   const source = [read("patch.js"), `const CCMAP=${read("ccmap.json")};`, `const KIT606=${JSON.stringify(KIT606)},SPEECH=${JSON.stringify(SPEECH)};`,
     `const DICT="${readFileSync(`${OLD}/dict.txt.gz`).toString("base64")}";`, ...["speech.js", "map.js", "unit.js", "demo.js", "ui.js"].map(read)].join("\n");
-  vm.runInContext(`"use strict";\n${source}\n;globalThis.old={${names.join(",")},isPumping:()=>pumping,getPressing:()=>pressing,setLexicon:m=>lexicon=m,setDemo:d=>demo=d};`, vm.createContext(g), { filename: "old-page.js" });
+  vm.runInContext(`"use strict";\n${source}\n;globalThis.old={${names.join(",")},isPumping:()=>pumping,getPressing:()=>pressing,control,setLexicon:m=>lexicon=m,setDemo:d=>demo=d};`, vm.createContext(g), { filename: "old-page.js" });
   return { ...(g.old as Any), document, files, el, gunzip: () => gunzipSync(readFileSync(`${OLD}/dict.txt.gz`)).toString() } as Any;
 }
 /** A peer as the old page's pair of Web MIDI ports. */

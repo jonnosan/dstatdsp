@@ -5,7 +5,7 @@ import { Simulator } from "jtx-panel-kit/core/simulator";
 import { later } from "jtx-panel-kit/core/timer";
 import { DemoSound } from "./demosound.js";
 import { AT, BUFFER, DIGITS, DRUMS, isControl, KEYS, KIT, type Kit, LAMPS, LEVELS, nameOf, noteFor, PROGRAMS, setControl, wave, WAVE_AT } from "./device/map.js";
-import { CMD, controller, DATA, dataOf, ENTRY, isOurs, JUMP, looksLikeDump, LOOP, message, oneDump, programChange } from "./device/messages.js";
+import { allDump, CMD, controller, DATA, dataOf, ENTRY, isOurs, JUMP, looksLikeDump, LOOP, message, oneDump, programChange } from "./device/messages.js";
 import { KIT606, SPEECH } from "./device/programs.js";
 import { IMAGE_ANSWERS } from "./firmware.js";
 
@@ -14,6 +14,11 @@ const LOOP_MS = 4;
 const AUDITION = 1, WRITE = 2;
 /** The notes of the unit's 22 drums, with the 909 on the General MIDI notes and with the 808 there. */
 const NOTES = [true, false].map((gm909) => ([909, 808] as const).flatMap((kit) => DRUMS[kit].map((d) => noteFor(d, kit, gm909)))) as [number[], number[]];
+
+/** What a demo unit's store starts with. */
+const made = (i: number) => (i * 7) & 255;
+/** A dump of all programs that a demo unit gave: mostly its own made-up bytes. It must never be put into a real unit. */
+export const fromDemo = (dump: Uint8Array) => { const d = dataOf(dump); return d.length === AT.storeSize && d.filter((b, i) => b === made(i)).length > AT.storeSize / 2; };
 
 function sounds(): Uint8Array[] {
   const all = (Object.keys(KIT) as unknown as Kit[]).flatMap((k) => KIT[k].flatMap(([, drums]) => Object.values(drums).flatMap((c) => Object.entries(c))));
@@ -55,7 +60,7 @@ export class DemoUnit extends Simulator {
     this.load(0);
     this.ram[AT.channel] = 10;
     this.ram[AT.switches] = 0x15; // low, rim, low conga
-    for (let i = 0; i < AT.storeSize; i++) this.ram[AT.store + i] = (i * 7) & 255;
+    for (let i = 0; i < AT.storeSize; i++) this.ram[AT.store + i] = made(i);
     this.show();
   }
   get channel() { return this.ram[AT.channel] ?? 10; }
@@ -94,6 +99,8 @@ export class DemoUnit extends Simulator {
   pickProgram(p: number) { this.load(p); this.show(); this.emit(programChange(this.channel, p)); }
   /** MODE, SAVE, one program. */
   saveOnUnit() { this.emit(oneDump(this.buffer), 50); }
+  /** MODE, SAVE, SA: all programs and settings. */
+  saveAllOnUnit() { this.emit(allDump(this.ram.subarray(AT.store, AT.store + AT.storeSize)), 50); }
 
   // ---- inside
   private load(p: number) {

@@ -1,13 +1,16 @@
 # Using the page
 
-Open <https://dstatdsp.jamtronix.com>. **Try the demo unit** needs no hardware; its sounds are rough imitations. **Connect your unit** needs Chrome or
-Edge, firmware 1.4 ([INSTALL.md](INSTALL.md)) and both MIDI cables. A unit with its original firmware still plays and
-takes knob changes, but the page can't read it.
+Open <https://dstatdsp.jamtronix.com>. **Start the demo unit** needs no hardware; its sounds are rough imitations. **Connect my Drum Station** needs Chrome or
+Edge, firmware 1.4 ([INSTALL.md](INSTALL.md)) and both MIDI cables. A unit with its original firmware still
+plays, changes program, and takes sounds and dumps from files, but the page can't read it or turn its knobs.
+
+One tab uses the unit at a time. A second tab says so, and can take it over. The page remembers the two MIDI ports by name.
 
 ## The panel
 
-It shows the unit's own knobs, display and lamps, and is re-read every second or two. Drag a knob, or Tab to it and use the arrow
-keys; click a switch or key, or press Enter on it. Shift-click AUDITION to hold it. The Write switch here can turn Write on, but not off if the
+It is whole on the Play tab, and small on the others. On a narrow screen it slides sideways in its own box. It shows the unit's own knobs, display and lamps, and is re-read every second or two. Drag a knob, or Tab to it and use the arrow
+keys; click a switch or key, or press Enter on it. Shift-click AUDITION to hold it: it is let go when you
+click it again or leave the window. The Write switch here can turn Write on, but not off if the
 unit's own switch is on Enable.
 
 Level has no CC, so a sequencer can't move it. The page sets it through firmware 1.4.
@@ -16,11 +19,11 @@ Level has no CC, so a sequencer can't move it. The page sets it through firmware
 
 | Tab | What it does |
 |---|---|
-| Sounds | every drum of both kits, with a button to hear each |
+| Play | the panel, and every drum of both kits, with a button to hear each |
 | Programs | choose a program; save the playing sound as a file and put it back; save and send the unit's own dumps |
 | Sound code | load things into the sound chip: see below |
-| Firmware | make the image, fit it, check it |
-| MIDI log | everything sent and received, in hex and in words |
+| Firmware | make the image, fit it, check it, go back: step by step, also on a pretend unit |
+| MIDI log | everything sent and received, in hex and in words; regular reading is counted |
 | Help | cables, limits, what to try when nothing happens, credits |
 
 Changes go to the sound being played. To keep one, store the program on the unit.

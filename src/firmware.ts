@@ -17,9 +17,12 @@ export type ChipSize = 32 | 64;
 export const CHIP_NAME: Record<ChipSize, string> = { 32: "27C256", 64: "27C512" };
 export type StockVersion = keyof typeof recipe.stock;
 
+/** Why a file of this length can't be it, or null: known before it is read. */
+export const wrongSize = (bytes: number) => (bytes === SIZE ? null : `Not used: the file is ${bytes} bytes. Read the old chip as a 27C256, which gives ${SIZE}.`);
 /** Which program a file is, or why it can't be used. */
 export async function readStock(file: Uint8Array): Promise<{ version: StockVersion } | { why: string }> {
-  if (file.length !== SIZE) return { why: `Not used: the file is ${file.length} bytes. Read the old chip as a 27C256, which gives ${SIZE}.` };
+  const size = wrongSize(file.length);
+  if (size) return { why: size };
   const sum = await sha256(file), found = (Object.keys(recipe.stock) as StockVersion[]).find((v) => recipe.stock[v] === sum);
   return found ? { version: found } : { why: "Not used: this is not a known 1.2 or 1.3 program. Read the chip again; a 32-pin chip is the sounds, not the program." };
 }

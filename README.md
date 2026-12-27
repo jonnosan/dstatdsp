@@ -5,12 +5,13 @@
 A new program chip for the Drum Station (OS 1.2 or 1.3) that lets a web page show the front panel and work its keys, and lets you
 load **your own sound programs into its DSP over MIDI**. The page has a demo unit, so you can try it with nothing connected.
 
-With the firmware on, the page can:
+Version 2 of the page is a rebuild that sends the unit the same messages as the page before it. With the firmware on, the page can:
 
 - show the front panel live and work its keys
 - edit every sound that has a MIDI control, and save sounds and dumps as files
 - load new bass drum waves
 - load a ten-voice **606 style kit**, and a **speech synthesiser** that says what you type
+- check the new chip over MIDI, after taking you through making and fitting it, step by step
 - load any sound chip program you write: see [`dsp/`](dsp/), with an SH-101 style synth as the worked demo
 
 Loaded programs last until you switch off. The stock drums are unchanged; only the built-in demo song is shorter.
@@ -55,12 +56,17 @@ data memory, for a program of yours to play: see [`dsp/`](dsp/).
 ## The page's source
 
 TypeScript and Preact on [jtx-panel-kit](https://github.com/jonnosan/jtx-panel-kit). `src/device/` is the unit: its map, messages and
-driver. `src/demo.ts` is the demo unit.
+driver. `src/demo.ts` is the demo unit. `src/model.ts` is what the page knows, `src/views/` what it shows, and `src/claims.ts` what was tried
+on a real unit.
 
     npm install
     npm run dev        # the page on this computer
     npm test           # no test opens a MIDI port
     npm run build      # dist/
+
+Then the built page in Chrome, on the demo unit and pretend MIDI ports, at two sizes:
+
+    uv run --no-project --with playwright python tests/browser.py [your-1.3-chip.bin] [--shots FOLDER]
 
 | Made by a script | From | By |
 |---|---|---|
