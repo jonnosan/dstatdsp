@@ -43,6 +43,18 @@ export class Keypad {
 
   /** WRITE on Enable, whatever the switch on the unit says. True whenever it may be: for showing, never for sending. */
   get write() { return this.enabled || this.enabling || this.stuck; }
+  /** Changes with every connection: what the owner said of the unit before is not said of this one. */
+  get here() { return this.visit; }
+  /** An answer is missing: the unit may have been switched off, or be another one on the same port. Write was wished for that one, so it is not sent
+   *  again; it MAY still be on, and is let go of before anything is pressed. */
+  missed() {
+    if (!this.enabled) return;
+    this.enabled = false;
+    this.stuck = true;
+    this.unit.tell();
+  }
+  /** Something else gets the unit to itself: presses that still wait would only go out after it, when nobody expects them. */
+  drop() { this.turn++; }
   /** Something may be held on the unit, or is about to be. */
   get held() { return this.audition || this.down || this.stuck; }
 
@@ -107,14 +119,14 @@ export class Keypad {
   /** Turning on is shown at once; turning off only once the unit has answered. Ask the owner first: saving then overwrites programs. */
   async setWrite(on: boolean): Promise<boolean> {
     if (!this.may()) return false;
-    const visit = this.visit;
+    const visit = this.visit, turn = this.turn;
     this.enabling = on;
     this.unit.tell();
     try {
       return !!(await this.unit.run(async (x) => {
-        if (visit !== this.visit) return false;
+        if (visit !== this.visit || turn !== this.turn) return false;
         await this.clean(x);
-        if (visit !== this.visit) return false;
+        if (visit !== this.visit || turn !== this.turn) return false;
         await this.holds(x, keysRequest({ key: null, audition: this.down, write: on }));
         if (visit !== this.visit) return false; // everything was let go of while the answer was on its way
         this.enabled = on;
@@ -136,6 +148,8 @@ export class Keypad {
   /** Everything let go, and believed only when the unit says so. Until then Write is shown as Enable, which it may be. */
   async letGo(x: Exchange): Promise<boolean> {
     const visit = this.visit;
+    // it could never confirm: a unit without this command, or one that has only just come and will be let go of when it has said who it is
+    if (!this.unit.hasKeys) return this.audition = this.down = this.enabled = this.stuck = false, this.unit.tell(), true;
     let done = false;
     for (let i = 0; i < TRIES && !done; i++) done = await ask(x, keysRequest(NOTHING_HELD)).then(() => true, () => false);
     if (visit !== this.visit) return done; // what is so on the unit that was left is not said of the next one

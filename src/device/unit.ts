@@ -227,7 +227,9 @@ export class Unit {
     void this.session.run((x) => this.look(x), { low: true }).then(
       () => (this.misses = 0),
       () => {
-        if (!this.open || ++this.misses !== GONE) return;
+        if (!this.open) return;
+        this.keys.missed();
+        if (++this.misses !== GONE) return;
         this.loaded.forget(); // it may have been switched off since
         this.fresh = true;
       },
@@ -418,6 +420,7 @@ export class Unit {
     no();
     while (this.pacer.busy || this.keys.held) await (this.pacer.busy ? this.pacer.idle() : this.keys.rest());
     no();
+    this.keys.drop();
     this.loaded.quiet();
     this.lastOff();
   }

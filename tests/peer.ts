@@ -10,6 +10,8 @@ export type Fault =
 const HEAD = [0xf0, 0x00, 0x20, 0x29, 0x02, 0x7d];
 export interface Sent { t: number; m: number[] }
 export class Peer {
+  /** answers nothing at all, as when it is switched off */
+  mute = false;
   ram = new Uint8Array(0x10000);
   rom = Uint8Array.from({ length: 0x8000 }, (_, i) => (i * 31 + (i >> 8)) & 255);
   log: Sent[] = [];
@@ -35,7 +37,7 @@ export class Peer {
     this.counts.set(cmd, n);
     const fault = this.fault(cmd, n, d), at = d[0]! * 256 + d[1]!;
     if (fault === "lost") return;
-    const reply = (data: number[]) => { if (fault !== "mute") this.emit([...HEAD, cmd + 0x10, ...data.flatMap((b) => [b >> 4, b & 15]), 0xf7], 3); };
+    const reply = (data: number[]) => { if (fault !== "mute" && !this.mute) this.emit([...HEAD, cmd + 0x10, ...data.flatMap((b) => [b >> 4, b & 15]), 0xf7], 3); };
     if (cmd === 0x60) reply([this.version, this.patch]);
     else if (cmd === 0x61) reply([d[0]!, d[1]!, ...Array.from({ length: d[2] || 256 }, (_, i) => this.ram[(at + i) & 0xffff]! ^ (fault === "wrong" ? 1 : 0))]);
     else if (cmd === 0x64) reply([d[0]!, d[1]!, ...Array.from({ length: d[2] || 256 }, (_, i) => this.rom[at + i]!)]);

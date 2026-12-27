@@ -276,9 +276,9 @@ export class Model {
     if (this.wait()) return;
     const u = this.unit as Unit;
     if (!u.hasKeys) return this.say("The page can move the Write switch only on a unit with firmware 1.4p1 or later. The Firmware tab shows how to put it in.");
-    const on = !u.keys.write;
+    const on = !u.keys.write, here = u.keys.here;
     if (on && !(await this.asking.ask({ lines: ["Set Write to Enable?", "Until you set it back, saving from the MODE menu overwrites your stored programs."], yes: "Set to Enable", no: "Leave it" }))) return;
-    if (this.unit !== u || this.wait()) return; // it went while the question stood
+    if (this.unit !== u || u.keys.here !== here || this.wait()) return; // it went while the question stood, or another one is on its port
     try {
       if (!(await u.keys.setWrite(on))) return;
       this.say(on ? "Write: Enable. Set it back to Protect when you have saved." : "Write: as the switch on the unit is set.");

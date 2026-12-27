@@ -53,6 +53,49 @@ async function demo(stock = false) {
 }
 
 describe("Write is on Enable only while its owner wants it so", () => {
+  it("not after the unit has missed an answer: it may have been switched off, or be another one, and no key goes out with it", async () => {
+    const p = new Peer(), { unit, end } = await newUnit(p);
+    expect(await through(unit.keys.setWrite(true))).toBe(true);
+    p.mute = true;
+    for (let k = 0; k < 40 && !unit.misses; k++) await pass(200);
+    expect([unit.misses > 0, unit.keys.write]).toEqual([true, true]); // shown as maybe on
+    p.mute = false; p.clear();
+    await through(unit.keys.tap("+"));
+    const sent = keysOf(p);
+    expect(sent[0]).toBe(LET_GO);
+    expect(sent).toContain(PLUS);
+    expect(sent.filter((h) => h.endsWith("2f7"))).toEqual([]);
+    expect(unit.keys.write).toBe(false);
+    end();
+  });
+  it("not when the question was asked for the unit before", async () => {
+    const a = new Peer(), b = new Peer(), { m, choose } = await real({ a, b });
+    const set = m.writeSwitch(); await pass(20);
+    await choose("b"); await pass(600); b.clear();
+    m.asking.answer(true);
+    await through(set); await pass(500);
+    expect(keysOf(b).filter((h) => h.endsWith("2f7"))).toEqual([]);
+    expect(m.unit!.keys.write).toBe(false);
+  });
+  it("presses that still wait when a transfer begins are dropped, not sent after it", async () => {
+    const { m, d } = await demo(), u = m.unit!;
+    const taps = Array.from({ length: 10 }, () => u.keys.tap("+").catch(() => false)), write = u.keys.setWrite(true).catch(() => false);
+    await pass(300);
+    await through(u.loaded.load606());
+    const at = d.ram[AT.program];
+    await through(Promise.all([...taps, write])); await pass(3000);
+    expect([d.ram[AT.program], u.keys.write, u.loaded.running]).toEqual([at, false, "606"]);
+    expect(at).toBeLessThan(10);
+  });
+  it("nothing is left hanging on a unit that could never confirm", async () => {
+    const a = new Peer(), { m, midi } = await real({ a }), u = m.unit!;
+    a.mute = true;
+    const tap = u.keys.tap("5").catch(() => false); await pass(30);
+    const out = midi.outs.get("a"), inp = midi.ins.get("a");
+    u.session.unplugged(); await pass(60); u.session.recheck(); // back at once, and it doesn't answer: a stock unit
+    await through(tap); await pass(4000);
+    expect([!!out, !!inp, u.keys.stuck, u.keys.held]).toEqual([true, true, false, false]);
+  });
   it("not after Disconnect, though it had just been set and still waited its turn", async () => {
     const a = new Peer(), { m } = await real({ a });
     m.unit!.soon(0); await pass(8); a.clear(); // a poll is under way
