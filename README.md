@@ -52,6 +52,24 @@ Addresses are two bytes, high first. Wait for each reply before sending the next
 From 1.4p2, each note, controller and pitch bend on the unit's channel is also written to a word of the sound chip's
 data memory, for a program of yours to play: see [`dsp/`](dsp/).
 
+## The page's source
+
+TypeScript and Preact on [jtx-panel-kit](https://github.com/jonnosan/jtx-panel-kit). `src/device/` is the unit: its map, messages and
+driver. `src/demo.ts` is the demo unit.
+
+    npm install
+    npm run dev        # the page on this computer
+    npm test           # no test opens a MIDI port
+    npm run build      # dist/
+
+| Made by a script | From | By |
+|---|---|---|
+| `src/device/programs.ts` | `dsp/kit606.asm`, `dsp/speech.asm` | `python3 tools/programs.py` |
+| `src/firmware/recipe.json` | `patch/build.py` and your own 1.3 image | `python3 tools/recipe.py stock-1.3.bin` |
+
+Some tests need files that are not here, and are skipped without them: `DRUM_ROM` is the path of a 1.3 chip image, `OLD_PAGE` the folder of
+the page before version 2, whose messages the new code is compared with.
+
 ## Credits
 
 Made by Jonno Downes. Worked out with [drumstation-emulator](https://github.com/amorgan101010/drumstation-emulator) by Aileen

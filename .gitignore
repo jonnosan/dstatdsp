@@ -1,0 +1,10 @@
+node_modules/
+dist/
+shots/
+__pycache__/
+.DS_Store
+# never commit the maker's files, chip images or dumps of a unit
+*.bin
+*.rom
+/*.syx
+*.pcap

@@ -1,0 +1,25 @@
+{
+  "name": "dstatdsp",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Firmware 1.4 and browser panel for the Novation Drum Station.",
+  "license": "MIT",
+  "author": "Jonno Downes",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "jtx-panel-kit": "git+https://github.com/jonnosan/jtx-panel-kit.git#0693c2a70d3d627b7edf38729a9a1d5413f0f5dd",
+    "preact": "11.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "6.0.3",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}
