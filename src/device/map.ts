@@ -146,7 +146,7 @@ export const KEYS: Readonly<Record<string, readonly [number, number]>> = {
 export const SEGMENT = { a: 2, b: 3, c: 4, d: 7, e: 5, f: 1, g: 0 } as const;
 /** What a digit's lit segments look like, for those who can't see them. A 5 and an S are the same: `text` says that letters are expected. */
 const SHAPES: Readonly<Record<string, string>> = {
-  "": " ", abcdef: "0", bc: "1", abdeg: "2", abcdg: "3", bcfg: "4", acdfg: "5", acdefg: "6", abc: "7", abcdefg: "8", abcdfg: "9", abcfg: "9", cdefg: "b", abcefg: "A", adef: "C", bcdeg: "d", adefg: "E", aefg: "F",
+  "": " ", abcdef: "0", bc: "1", abdeg: "2", abcdg: "3", bcfg: "4", acdfg: "5", acdefg: "6", abc: "7", abcf: "7", abcdefg: "8", abcdfg: "9", abcfg: "9", cdefg: "b", abcefg: "A", adef: "C", bcdeg: "d", adefg: "E", aefg: "F",
   bcefg: "H", cefg: "h", def: "L", ceg: "n", cdeg: "o", abefg: "P", eg: "r", defg: "t", bcdef: "U", g: "-",
 };
 export function shapeOf(lit: (segment: keyof typeof SEGMENT) => boolean, text = false): string {
