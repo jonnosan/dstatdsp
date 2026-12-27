@@ -1,0 +1,50 @@
+name: pages
+
+# The live page is this branch as it stands, file by file. A page being tried, the branch `next`, is built and served beside it at /next/:
+# whatever goes wrong with that one, the live page is published as it is. Started by hand: gh workflow run pages.yml
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir "$RUNNER_TEMP/site" && git archive HEAD | tar x -C "$RUNNER_TEMP/site" && rm -rf "$RUNNER_TEMP/site/.github"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: next
+        continue-on-error: true
+        run: |
+          git fetch --depth=1 origin next || { echo "no branch next"; exit 0; }
+          git worktree add "$RUNNER_TEMP/next" FETCH_HEAD
+          cd "$RUNNER_TEMP/next"
+          npm ci && npm test && npm run build
+          rm -f dist/CNAME
+          cp -R dist "$RUNNER_TEMP/site/next"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
