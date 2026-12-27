@@ -13,22 +13,22 @@ at the very end; and the program number is read once more after a sound is saved
 
 | Part | On a real unit | How |
 |---|---|---|
-| Connecting with this page: the ports, one tab at a time, a second tab taking over | no | New in this page. On pretend units only |
-| The panel follows the unit: knobs, display, lamps, Select switches | yes | On our unit through the page before this one, Dec 2026, by eye |
-| The panel’s keys, the kit buttons, AUDITION and Write | yes | On our unit through the page before this one, Dec 2026 |
-| Every sound control: set, and read back | yes | On our unit through the page before this one, Dec 2026: 121 of 121, at three values each |
+| Connecting with this page: the ports, one tab at a time, a second tab taking over | yes | On our unit through this page from its public address, 27 Dec 2026: the ports, remembered ports, a second tab taking over and giving back |
+| The panel follows the unit: knobs, display, lamps, Select switches | yes | On our unit through this page from its public address, 27 Dec 2026: the bass drum’s Tune turned by hand (148 steps), the tom switch, programs chosen on the unit |
+| The panel’s keys, the kit buttons, AUDITION and Write | yes | On our unit through this page from its public address, 27 Dec 2026: + and −, MODE, SAVE; AUDITION held and let go of before a load; Write set, and let go of on Disconnect |
+| Every sound control: set, and read back | yes | On our unit through the page before this one, Dec 2026: 121 of 121, at three values each. This page, 27 Dec 2026: five of them |
 | The level of each drum | yes | On our unit through the page before this one, Dec 2026, measured: silent at 0 and full at 127 on all 27; velocity goes on working as the program has it |
 | A sound to a file, and back | yes | On our unit through the page before this one, Dec 2026 |
-| Saving the unit’s own dump of all programs | yes | On our unit through the page before this one, Dec 2026: one message, 4104 bytes |
-| Putting all programs back | yes | On our unit through the page before this one, Dec 2026: byte by byte, 2 bytes differed, all read back; 893 by the same method from a script |
-| Sending a one-program dump | no | Demo unit only |
+| Saving the unit’s own dump of all programs | yes | On our unit through this page from its public address, 27 Dec 2026: one message, 4104 bytes |
+| Putting all programs back | yes | On our unit through this page from its public address, 27 Dec 2026: 85 bytes differed, 9 seconds; the unit’s own dump afterwards was the backup, byte for byte |
+| Sending a one-program dump | yes | On our unit through this page from its public address, 27 Dec 2026: into program 39; nothing else changed |
 | New bass drum waves | yes | On our unit through the page before this one, Dec 2026 |
-| The 606 kit, and back to the stock sounds | yes | On our unit through the page before this one, Dec 2026, recorded |
+| The 606 kit, and back to the stock sounds | yes | On our unit through this page from its public address, 27 Dec 2026: loaded and stopped, the unit’s own sum right. Recorded with the page before it |
 | Speech: loading, talking, stopping | yes | On our unit through the page before this one, Dec 2026, recorded |
 | The voice’s sliders while it talks | no | New in this page: the values are sent apart from each other, since the unit drops some that come close together. On the demo unit only |
 | A sound chip program from a file | yes | On our unit through the page before this one, Dec 2026: the SH-101 style synth, by ear |
 | The new chip: a 27C512 in a 1.3 unit | yes | On our unit through the page before this one, Dec 2026: made by that page, burned, fitted, and it works; this page makes the same files |
-| Checking the whole chip over MIDI | yes | On our unit through the page before this one, Dec 2026: it reads back the same |
+| Checking the whole chip over MIDI | yes | On our unit through this page from its public address, 27 Dec 2026: the whole chip matches, 68 seconds |
 | A 32 KB chip, any chip but the 27C512, or a unit with 1.2 | no | Not tried. A 1.2 image gives the same result as a 1.3 one, off the unit |
 | Putting the original chip back | no | Not tried |
 | Edge on Windows | no | The page before this one worked there with our unit. This one: not tried |

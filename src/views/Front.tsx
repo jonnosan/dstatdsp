@@ -75,7 +75,7 @@ const Light = ({ m, id, x, y, r = 13 }: { m: Model; id: Lamp; x: number; y: numb
 
 const LINES = { a: [9, 0, 47, 0], b: [56, 9, 56, 43], c: [56, 61, 56, 95], d: [9, 104, 47, 104], e: [0, 61, 0, 95], f: [0, 9, 0, 43], g: [9, 52, 47, 52] } as const;
 const Display = ({ m }: { m: Model }) => (
-  <g id="seg" role="img" aria-label={`The unit's display: ${m.number}`} transform="skewX(-6)" stroke-width={13} stroke-linecap="round">
+  <g id="seg" role="img" aria-label={`The unit's display: ${m.shown}`} transform="skewX(-6)" stroke-width={13} stroke-linecap="round">
     {([0, 1] as const).map((d) => (Object.keys(LINES) as (keyof typeof SEGMENT)[]).map((s) => {
       const [x1, y1, x2, y2] = LINES[s], x = d ? 1350 : 1260;
       return <line key={d + s} data-seg={d + s} x1={x + x1} y1={138 + y1} x2={x + x2} y2={138 + y2} stroke={m.segment(d, s) ? LIT : "#5c171a"} />;

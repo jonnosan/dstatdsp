@@ -8,7 +8,7 @@ import { CLAIMS } from "../src/claims.js";
 import { DemoUnit, fromDemo } from "../src/demo.js";
 import { FIRST, knobAt, SECTION, type Section } from "../src/device/face.js";
 import { allDump, dataOf } from "../src/device/messages.js";
-import { KIT, nameOf, SEGMENT, WAYS } from "../src/device/map.js";
+import { DIGITS, shapeOf, KIT, nameOf, SEGMENT, WAYS } from "../src/device/map.js";
 import { IMAGE_SHA256, makeImage } from "../src/firmware.js";
 import { Installing } from "../src/installing.js";
 import { carryPorts, Model, PORTS } from "../src/model.js";
@@ -260,4 +260,9 @@ describe("what the page and the papers say", () => {
     const files = [[0, rom], [2, (await makeImage(rom, 32)).bytes], [3, (await makeImage(rom, 64)).bytes]] as const;
     for (const [i, b] of files) expect([hex(crc32(b)), hex(b.reduce((n, x) => n + x, 0)), await sha256(b)]).toEqual([SUMS[i]!.crc, SUMS[i]!.sum, SUMS[i]!.sha]);
   });
+});
+it("the display is read out as it is drawn: numbers as numbers, the unit's menus as letters", () => {
+  const byte = (b: number) => (s: keyof typeof SEGMENT) => ((b >> SEGMENT[s]) & 1) === 1;
+  expect(DIGITS.map((b) => shapeOf(byte(b))).join("")).toBe("0123456789");
+  expect([shapeOf(byte(0x97), true), shapeOf(byte(0x3f), true), shapeOf(byte(1)), shapeOf(byte(0))]).toEqual(["S", "A", "-", " "]);
 });

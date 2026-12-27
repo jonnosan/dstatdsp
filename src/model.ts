@@ -12,7 +12,7 @@ import { DemoUnit } from "./demo.js";
 import { Dumps } from "./device/files.js";
 import { drumAt, FIRST, knobAt, type Positions, sectionOf, SWITCHES } from "./device/face.js";
 import type { KeyId } from "./device/keypad.js";
-import { DIGITS, getControl, isLevel, type Kit, lampLit, type Lamp, nudged, programName, PROGRAMS, SEGMENT, type SwitchId, VOLUME, WAYS, words } from "./device/map.js";
+import { shapeOf, DIGITS, getControl, isLevel, type Kit, lampLit, type Lamp, nudged, programName, PROGRAMS, SEGMENT, type SwitchId, VOLUME, WAYS, words } from "./device/map.js";
 import { Restore } from "./device/store.js";
 import { firmwareName, Unit } from "./device/unit.js";
 import { Words } from "./device/words.js";
@@ -182,6 +182,8 @@ export class Model {
   }
   /** "07", or "--": not known. */
   get number() { return this.linked && this.unit ? String(this.unit.program).padStart(2, "0") : "--"; }
+  /** What the drawn display shows, in letters: in the unit's menus it isn't the program's number. */
+  get shown() { return ([0, 1] as const).map((d) => shapeOf((s) => this.segment(d, s), this.lamp("save"))).join(""); }
   get program() { return this.linked && this.unit ? programName(this.unit.program) : this.open ? "Program unknown" : "No unit"; }
   /** Write may be on Enable by this page. The lamp says what it really is. */
   get write() { return !!this.unit?.keys.write; }

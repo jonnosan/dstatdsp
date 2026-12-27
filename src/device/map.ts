@@ -144,6 +144,15 @@ export const KEYS: Readonly<Record<string, readonly [number, number]>> = {
 };
 /** The bits of a display digit, by segment, and the digits 0 to 9. */
 export const SEGMENT = { a: 2, b: 3, c: 4, d: 7, e: 5, f: 1, g: 0 } as const;
+/** What a digit's lit segments look like, for those who can't see them. A 5 and an S are the same: `text` says that letters are expected. */
+const SHAPES: Readonly<Record<string, string>> = {
+  "": " ", abcdef: "0", bc: "1", abdeg: "2", abcdg: "3", bcfg: "4", acdfg: "5", acdefg: "6", abc: "7", abcdefg: "8", abcdfg: "9", abcfg: "9", cdefg: "b", abcefg: "A", adef: "C", bcdeg: "d", adefg: "E", aefg: "F",
+  bcefg: "H", cefg: "h", def: "L", ceg: "n", cdeg: "o", abefg: "P", eg: "r", defg: "t", bcdef: "U", g: "-",
+};
+export function shapeOf(lit: (segment: keyof typeof SEGMENT) => boolean, text = false): string {
+  const c = SHAPES[(["a", "b", "c", "d", "e", "f", "g"] as const).filter(lit).join("")] ?? "?";
+  return text && c === "5" ? "S" : c;
+}
 export const DIGITS: readonly number[] = [0xbe, 0x18, 0xad, 0x9d, 0x1b, 0x97, 0xb7, 0x1e, 0xbf, 0x9f];
 /** The lamp byte's bits: a lamp is lit when its bit is LOW. */
 export const LAMPS = { 909: 0x01, write: 0x02, save: 0x04, utility: 0x08, txChannel: 0x10, rxChannel: 0x20, program: 0x40, 808: 0x80 } as const;
