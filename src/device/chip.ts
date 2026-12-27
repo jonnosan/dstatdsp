@@ -2,9 +2,9 @@
  *  after each part. */
 import type { Exchange } from "jtx-panel-kit/core/session";
 import { sleep } from "jtx-panel-kit/core/timer";
-import { ask } from "./ask.js";
+import { ask, PortBack } from "./ask.js";
 import { AT } from "./map.js";
-import { chipMessage, clearLeavePart, peek, poke, stopParts, switchPart } from "./messages.js";
+import { chipMessage, clearLeavePart, peek, pingRequest, poke, stopParts, switchPart } from "./messages.js";
 
 /** Sends one message. It throws when the port has gone. */
 export type Send = (m: Uint8Array) => void;
@@ -33,7 +33,9 @@ export async function startProgram(x: Exchange, send: Send, parts: readonly (rea
   try {
     await writeChecked(x, send, [switchPart()]);
   } catch (e) {
-    await writeChecked(x, send, stopParts()).catch(() => undefined);
+    const back = () => writeChecked(x, send, stopParts());
+    // after a break in the connection nothing but a ping is taken first
+    await back().catch((why: unknown) => (why instanceof PortBack ? ask(x, pingRequest).then(back) : undefined)).catch(() => undefined);
     throw e;
   }
 }

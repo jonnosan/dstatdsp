@@ -5,7 +5,8 @@
 A new program chip for the Drum Station (OS 1.2 or 1.3) that lets a web page show the front panel and work its keys, and lets you
 load **your own sound programs into its DSP over MIDI**. The page has a demo unit, so you can try it with nothing connected.
 
-Version 2 of the page is a rebuild that sends the unit the same messages as the page before it. With the firmware on, the page can:
+Version 2 of the page is a rebuild that sends the unit the same messages as the page before it, with a few more checks
+([TESTED.md](TESTED.md)). With the firmware on, the page can:
 
 - show the front panel live and work its keys
 - edit every sound that has a MIDI control, and save sounds and dumps as files
@@ -75,6 +76,9 @@ Then the built page in Chrome, on the demo unit and pretend MIDI ports, at two s
 
 Some tests need files that are not here, and are skipped without them: `DRUM_ROM` is the path of a 1.3 chip image, `OLD_PAGE` the folder of
 the page before version 2, whose messages the new code is compared with.
+
+Publishing is by GitHub Pages from `main` (`.github/workflows/pages.yml`: test, build, publish `dist/`), so the site's Pages source must be
+"GitHub Actions". A branch `next`, if there is one, is at `/next/`.
 
 ## Credits
 

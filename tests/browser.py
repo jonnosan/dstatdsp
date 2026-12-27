@@ -167,7 +167,7 @@ def walk(page, url, size):
     tab("programs")
     check(page.locator("#strip .mini").evaluate("e => e.inert"), f"{size} on another tab a small panel follows, and can't be pressed")
     name, sound = saved(lambda: page.click("#save"))
-    check(name == "drumstation-program-13.json" and len(json.loads(sound)["buffer"]) == 140, f"{size} the sound as a file")
+    check(name == "demo-drumstation-program-13.json" and len(json.loads(sound)["buffer"]) == 140, f"{size} the sound as a file")
     page.select_option("#plist", "5")
     page.click("#pgo")
     says("#strip", "program 05", "a program from the list")

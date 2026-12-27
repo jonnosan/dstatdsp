@@ -48,7 +48,7 @@ describe("a transfer has the unit to itself", () => {
     await pass(400);
     const from = p.log.length;
     expect(unit.locked).toBe("loading the 606 kit");
-    expect([unit.set(76, 9), unit.choose(3), unit.play(40), await unit.keys.tap("+"), await unit.keys.down("+"), await unit.keys.setWrite(true)]).toEqual([false, false, false, false, false, false]);
+    expect([unit.set(76, 9), unit.choose(3), unit.play(40), await unit.keys.tap("+"), await unit.keys.holdAudition(true), await unit.keys.setWrite(true)]).toEqual([false, false, false, false, false, false]);
     await expect(unit.writeTables([{ at: WAVE_AT, words: wave("sine") }])).rejects.toBeInstanceOf(Refused);
     await expect(unit.loaded.say([[0, 40, 80]])).rejects.toBeInstanceOf(Refused);
     unit.blur();
@@ -78,7 +78,6 @@ describe("panel keys never stay down", () => {
     const p = new Peer(), { unit, end } = await newUnit(p);
     await through(unit.keys.setWrite(true));
     await through(unit.keys.holdAudition(true));
-    await through(unit.keys.down("+"));
     p.clear();
     unit.blur();
     await pass(50);
@@ -87,10 +86,10 @@ describe("panel keys never stay down", () => {
     expect(hexes(p.log).at(-1)).toBe(LET_GO);
     end();
   });
-  it("a finger's press: down, up not before a tap's time, and the panel is read", async () => {
+  it("a tap: down, up not before its time, and the panel is read", async () => {
     const p = new Peer(), { unit, end } = await newUnit(p);
     p.clear();
-    await through(Promise.all([unit.keys.down("5"), unit.keys.up()]));
+    await through(unit.keys.tap("5"));
     expect(hexes(p.log).slice(0, 2)).toEqual(["f0002029027d660e0000080000f7", LET_GO]);
     expect(p.log[1]!.t - p.log[0]!.t).toBeGreaterThanOrEqual(150);
     expect(isPoll(hexes(p.log)[2]!)).toBe(true);
@@ -98,10 +97,10 @@ describe("panel keys never stay down", () => {
   });
   it("a press that still waits its turn doesn't go out once the page has left", async () => {
     const p = new Peer(), { unit, end } = await newUnit(p);
-    const first = unit.session.run(() => new Promise((r) => setTimeout(r, 50))), tap = unit.keys.tap("+"), down = unit.keys.down("-");
+    const first = unit.session.run(() => new Promise((r) => setTimeout(r, 50))), tap = unit.keys.tap("+"), hold = unit.keys.holdAudition(true), write = unit.keys.setWrite(true);
     p.clear();
     unit.partWith();
-    await through(Promise.all([first, tap, down]));
+    await through(Promise.all([first, tap, hold, write]));
     expect(hexes(p.log)).toEqual([LET_GO]);
     end();
   });

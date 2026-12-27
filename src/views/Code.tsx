@@ -34,7 +34,7 @@ export function Code({ m, c }: { m: Model; c: SoundCode }) {
   return (
     <>
       <h1>Sound code</h1>
-      <p>Load new sounds into the sound chip. Nothing is changed in the unit’s memory chips: <b>it all lasts until you switch the unit off</b>. This needs firmware 1.4.</p>
+      <p>Load new sounds into the sound chip. Nothing is changed in the unit’s memory chips: <b>it all lasts until you switch the unit off</b>. New waves need firmware 1.4. Programs (the 606 kit, speech, your own) need 1.4p1 or later.</p>
       <section class="card"><h2>606 kit: a program of our own <Tag of="kit606" /></h2>
         <p>A whole kit in the style of a 606: bass drum, snare, three toms, rim shot, clap, closed and open hi-hat and cymbal, synthesised in the sound chip from our own recipe. No samples. While it runs, each drum’s notes play the 606 (the ride plays the cymbal, the congas play the toms) and <b>cowbell, maracas and claves are silent</b>.</p>
         <div class="row"><button class="main" id="load606" disabled={busy} onClick={() => void c.load606()}>Load the 606 kit</button>{back("606", "stock606")}<button id="save606" onClick={() => c.save606()}>Save as .syx</button></div>

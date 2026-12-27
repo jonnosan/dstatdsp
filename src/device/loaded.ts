@@ -4,6 +4,7 @@
 import type { Exchange } from "jtx-panel-kit/core/session";
 import { Refused } from "jtx-panel-kit/core/session";
 import { sleep } from "jtx-panel-kit/core/timer";
+import { Moved } from "./ask.js";
 import { sendPaced } from "../pace.js";
 import type { SpeechEvent } from "../speech.js";
 import { startProgram, stopProgram } from "./chip.js";
@@ -17,8 +18,10 @@ const GROUP = "sound chip program", ALL_OFF = 123, VOICE_GAP = 35;
 /** The voice's controllers, in the order they are sent after loading, with where they start. */
 export const VOICE = { pitch: 14, speed: 15, size: 16, intonation: 1 } as const;
 const VOICE_START: readonly (readonly [number, number])[] = [[VOICE.pitch, 32], [VOICE.speed, 64], [VOICE.size, 64], [VOICE.intonation, 64]];
+const LEFT_606 = "The 606 kit is running, but the program was changed on the unit, so not all of its knobs are in the middle. Load the kit again to put them there.";
+const LEFT_STOCK = "The stock sounds are back. The program was changed on the unit, so the rest of the old knob positions was not sent.";
 export type Told = (sent: number, of: number) => void;
-type Host = Pick<Unit, "session" | "demo" | "is14" | "hasKeys" | "channel" | "program" | "buffer" | "open" | "locked" | "transfer" | "send" | "as" | "sendAs" | "read" | "setAll" | "voice" | "tell">;
+type Host = Pick<Unit, "session" | "demo" | "is14" | "hasKeys" | "channel" | "program" | "buffer" | "open" | "locked" | "transfer" | "send" | "as" | "sendAs" | "readWhole" | "setAll" | "voice" | "tell">;
 
 export class Loaded {
   /** what was loaded last, as far as the page knows; null: the stock sounds */
@@ -36,7 +39,7 @@ export class Loaded {
 
   /** Why no program can be loaded, or null. */
   get cannot(): string | null {
-    return this.unit.is14 && (this.unit.demo || this.unit.hasKeys) ? null : "A sound chip program needs a unit on firmware 1.4, or the demo unit.";
+    return this.unit.is14 && (this.unit.demo || this.unit.hasKeys) ? null : "A sound chip program needs a unit on firmware 1.4p1 or later, or the demo unit. The Firmware tab shows how to put it in.";
   }
   forget() {
     this.talk++;
@@ -61,11 +64,15 @@ export class Loaded {
     return this.load("loading the 606 kit", async (x) => {
       await this.start(x, programParts(KIT606), told);
       this.running = "606";
-      await this.unit.read(x, true); // where the knobs are now, on the program chosen now
-      const { buffer, program } = this.unit;
-      if (!buffer) return; // with nothing to put back, the knobs are left alone
+      // where the knobs are now, on the program chosen now. With nothing to put back, they are left alone
+      const whole = await this.unit.readWhole(x), { buffer, program } = this.unit;
+      if (!whole || !buffer) throw new Moved(LEFT_606);
       if (this.before?.program !== program) this.before = { program, values: KNOBS_606.map((cc) => [cc, getControl(buffer, cc)] as const) };
-      await this.unit.setAll(x, KNOBS_606.map((cc) => [cc, 64] as const));
+      await this.unit.setAll(x, KNOBS_606.map((cc) => [cc, 64] as const)).catch((e: unknown) => {
+        if (!(e instanceof Moved)) throw e;
+        this.before = null; // the unit loaded another program's knobs, and these are gone
+        throw new Moved(LEFT_606);
+      });
     });
   }
   /** The voice, with its four settings. */
@@ -88,9 +95,10 @@ export class Loaded {
   stock(): Promise<void> {
     return this.load("going back to the stock sounds", async (x) => {
       await stopProgram(this.unit.as(GROUP, x), this.unit.sendAs(GROUP));
-      await this.unit.read(x, true);
-      if (this.before?.program === this.unit.program) await this.unit.setAll(x, this.before.values);
+      const before = this.before;
       this.before = null;
+      if (!(await this.unit.readWhole(x)) || before?.program !== this.unit.program) return;
+      await this.unit.setAll(x, before.values).catch((e: unknown) => { throw e instanceof Moved ? new Moved(LEFT_STOCK) : e; });
     });
   }
 

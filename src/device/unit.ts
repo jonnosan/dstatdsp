@@ -10,7 +10,7 @@ import { type Exchange, NoAnswer, Refused, Session } from "jtx-panel-kit/core/se
 import { every, later, sleep } from "jtx-panel-kit/core/timer";
 import { Topics } from "jtx-panel-kit/core/topics";
 import { Pacer, sendPaced } from "../pace.js";
-import { ask } from "./ask.js";
+import { ask, Moved, PortBack } from "./ask.js";
 import { Dumps, type Table } from "./files.js";
 import { Keypad } from "./keypad.js";
 import { Loaded } from "./loaded.js";
@@ -37,6 +37,8 @@ const STOCK_MS = 10_000;
 const SETTLE_MS = 600;
 /** A controller from the unit this soon after one of ours may be ours coming back. */
 const ECHO_MS = 500;
+/** How often a sound is read again when the program changed meanwhile. */
+const READS = 4;
 const DRUM_WORDS: Record<string, string> = { BD: "bass drum", SD: "snare", Low: "low tom", Mid: "mid tom", High: "high tom", Closed: "closed hi-hat", Open: "open hi-hat" };
 
 export interface UnitOptions {
@@ -48,6 +50,8 @@ export interface UnitOptions {
   restore?: Restore;
   /** the tab is hidden: no polling */
   hidden?: () => boolean;
+  /** one for the page: what the unit sends by its own SAVE menu */
+  dumps?: Dumps;
   /** something for the owner to read, not asked for by them just now */
   say?: (text: string) => void;
 }
@@ -56,7 +60,7 @@ export class Unit {
   readonly session: Session;
   readonly keys: Keypad;
   readonly loaded: Loaded;
-  readonly dumps = new Dumps();
+  readonly dumps: Dumps;
   readonly demo: boolean;
   /** null until it has answered: a stock unit never does */
   firmware: Firmware | null = null;
@@ -91,8 +95,10 @@ export class Unit {
   private readonly say: (text: string) => void;
   private heardAt = -Infinity;
   private owed: { off: Uint8Array; cancel: () => void } | null = null;
-  /** counts the program changes, so that a reading or a level meant for the old one is dropped */
+  /** counts the changes of program and of unit, so that a reading or a value meant for the old one is dropped */
   private turn = 0;
+  /** the connection was broken in the middle of a long job: it goes no further */
+  private cut = false;
   private fresh = true;
   private live = false;
   private asking = false;
@@ -102,6 +108,7 @@ export class Unit {
   constructor(port: Port, o: UnitOptions = {}) {
     this.demo = o.demo ?? false;
     this.words = o.words ?? new Words();
+    this.dumps = o.dumps ?? new Dumps();
     this.restoring = o.restore ?? new Restore();
     this.hidden = o.hidden ?? (() => typeof document !== "undefined" && document.hidden);
     this.say = o.say ?? (() => undefined);
@@ -152,6 +159,7 @@ export class Unit {
   /** Sound chip writes, under a name for the log. */
   sendAs(purpose: Purpose) {
     return (m: Uint8Array) => {
+      if (this.cut) throw new PortBack();
       this.words.purpose = purpose;
       try { this.send(m); } finally { this.words.purpose = null; }
     };
@@ -184,16 +192,21 @@ export class Unit {
   }
   /** Before the page turns away from this unit, or goes: stop the voice, end the note, let go of every key and of Write. At once, in single messages. */
   partWith() {
+    this.turn++;
     this.pacer.clear();
     if (!this.open) return;
     this.loaded.hush();
     this.lastOff();
     this.keys.releaseAtOnce();
   }
+  /** The very last message: a press that was under way as the page let go may have ended after that. */
+  last() { if (this.open) this.keys.releaseAtOnce(); }
   /** The window lost the focus, or the tab was hidden: no key stays down. */
   blur() { this.keys.blur(); }
   /** Another unit, or this one after a break: nothing is known of it. */
   private forget() {
+    this.turn++;
+    this.cut = true;
     this.firmware = null;
     this.buffer = this.display = this.lamps = this.switches = this.volume = this.touched = this.drum = null;
     this.misses = 0;
@@ -234,13 +247,17 @@ export class Unit {
     if (all) this.fresh = false;
   }
 
-  /** What the panel shows, and the sound being played. @param all also just after a change made here */
-  async read(x: Exchange, all: boolean): Promise<void> {
-    if (!this.is14) return;
+  /** What the panel shows, and the sound being played. @param all also just after a change made here. Returns whether the sound was read, whole and of
+   *  the program that is shown. */
+  async read(x: Exchange, all: boolean): Promise<boolean> {
+    if (!this.is14) return false;
     const poll = this.as("poll", x), get = (at: number, n = 1) => ask(poll, peek(at, n)), byte = async (at: number) => (await get(at))[0] as number;
-    const before = this.program, turn = this.turn;
+    const before = this.program;
+    let turn = this.turn;
     const program = await byte(AT.program);
-    if (turn !== this.turn) return; // the owner chose another one meanwhile
+    if (turn !== this.turn) return false; // the owner chose another one meanwhile
+    // changed by a key, or on the unit: what still waits was meant for the one before
+    if (program !== before) turn = ++this.turn, this.pacer.clear(isControl);
     this.program = program;
     this.channel = (await byte(AT.channel)) || this.channel;
     this.gm909 = !!((await byte(AT.kits)) & 1);
@@ -253,10 +270,22 @@ export class Unit {
     this.lamps = await byte(AT.lamps);
     this.switches = switchesOf(await byte(AT.switches), await byte(AT.switches2));
     const settled = () => performance.now() - this.heardAt > SETTLE_MS && !this.pacer.busy;
-    if (!all && before === program && !settled()) return;
+    if (!all && before === program && !settled()) return false;
     const asked = this.heardAt, buffer = await get(AT.buffer, BUFFER);
     // a change made here while it was on its way isn't in it
-    if (turn === this.turn && asked === this.heardAt) this.buffer = Uint8Array.from(buffer);
+    if (turn !== this.turn || asked !== this.heardAt) return false;
+    this.buffer = Uint8Array.from(buffer);
+    return true;
+  }
+  /** `read`, again until all of it is of one program. False: the program goes on changing. @param sure the number is read once more at the end:
+   *  the unit tells of a change a moment after it */
+  async readWhole(x: Exchange, sure = false): Promise<boolean> {
+    for (let i = 0; i < READS; i++) {
+      if (!(await this.read(x, true))) continue;
+      const turn = this.turn;
+      if (!sure || ((await ask(this.as("poll", x), peek(AT.program, 1)))[0] === this.program && turn === this.turn)) return true;
+    }
+    return false;
   }
   private hear(m: Uint8Array) {
     const kind = (m[0] ?? 0) & 0xf0, n = m[1] ?? 0;
@@ -316,14 +345,21 @@ export class Unit {
       return once(false);
     });
   }
-  /** A list of values inside a transfer, each in its order. */
+  /** A list of values inside a transfer, each in its order. Rejects with `Moved` when another program is chosen on the unit: the rest wasn't meant
+   *  for that one. */
   async setAll(x: Exchange | null, list: Iterable<readonly [number, number]>, told: (sent: number) => void = () => undefined): Promise<void> {
-    await sendPaced(list, GAP_MS, (cc, v) => {
-      this.changed(cc, v);
-      if (!isLevel(cc)) return this.send(controller(this.channel, cc, v));
-      return x ? this.setLevel(x, cc, v, () => true) : undefined;
-    }, (sent) => (told(sent), true));
-    this.heardAt = -Infinity;
+    const turn = this.turn, still = () => turn === this.turn, check = () => { if (this.cut) throw new PortBack(); if (!still()) throw new Moved(); };
+    try {
+      await sendPaced(list, GAP_MS, async (cc, v) => {
+        check();
+        this.changed(cc, v);
+        if (!isLevel(cc)) return this.send(controller(this.channel, cc, v));
+        if (x) await this.setLevel(x, cc, v, still);
+        check();
+      }, (sent) => (told(sent), true));
+    } finally {
+      this.heardAt = -Infinity;
+    }
   }
   /** Choose a program, 0 to 39 (it goes round). Values that still wait were meant for the old one and are dropped. */
   choose(program: number): boolean {
@@ -376,11 +412,11 @@ export class Unit {
   }
 
   // ---- transfers
-  /** Whatever still waits goes out first, and nothing sounds on. */
+  /** Whatever still waits goes out first, no key stays down, and nothing sounds on. */
   private async settle() {
     const no = () => { const why = this.session.busy.why; if (why) throw new Refused(why); if (!this.open) throw new NoAnswer(); };
     no();
-    while (this.pacer.busy) await this.pacer.idle();
+    while (this.pacer.busy || this.keys.held) await (this.pacer.busy ? this.pacer.idle() : this.keys.rest());
     no();
     this.loaded.quiet();
     this.lastOff();
@@ -389,11 +425,19 @@ export class Unit {
   async transfer<T>(why: string, fn: (x: Exchange) => Promise<T>): Promise<T> {
     await this.settle();
     try {
-      return await this.session.job(why, fn);
+      return await this.session.job(why, (x) => ((this.cut = false), fn(this.unbroken(x))));
     } finally {
       this.soon();
       this.tell();
     }
+  }
+  /** The session lets a running job go on when the port comes back. Here it ends then, except that a ping that is answered lets it tidy up. */
+  private unbroken(x: Exchange): Exchange {
+    return (m, match, ms, soft) => {
+      const ping = m === pingRequest.message;
+      if (this.cut && !ping) return Promise.reject(new PortBack());
+      return x(m, match, ms, soft).then((v) => { if (ping) this.cut = false; return v; });
+    };
   }
   /** A long job that only sends: a stock unit answers nothing, so the session could not even begin. */
   private async only<T>(why: string, fn: () => Promise<T>): Promise<T> {
@@ -401,6 +445,7 @@ export class Unit {
     const end = this.session.busy.begin(why, { job: true });
     try {
       await this.session.idle(); // a ping may be out
+      this.cut = false;
       return await fn();
     } finally {
       end();
@@ -412,9 +457,9 @@ export class Unit {
   async readSound(): Promise<{ program: number; buffer: Uint8Array }> {
     if (!this.is14) throw new Error("This needs a unit on firmware 1.4, or the demo unit.");
     await this.settled();
-    await this.session.run((x) => this.read(x, true));
+    const whole = await this.session.run((x) => this.readWhole(x, true));
     this.tell();
-    if (!this.buffer) throw new NoAnswer();
+    if (!whole || !this.buffer) throw new Error("The sound was changed while it was read. Try again.");
     return { program: this.program, buffer: this.buffer.slice() };
   }
   /** Every control of a saved sound, one after another. Without firmware 1.4 the levels stay as they are (returns false). */
@@ -429,14 +474,24 @@ export class Unit {
     if (!this.is14) return null;
     return (await this.session.run((x) => ask(x, peek(AT.program, 1))))?.[0] ?? null;
   }
-  /** One-program dumps, to whatever program is selected: ask the owner first (`selected`). The unit doesn't confirm. */
-  async sendDumps(dumps: readonly Uint8Array[], told: (sent: number) => void = () => undefined): Promise<void> {
-    await this.only("sending a dump", async () => {
+  /** One-program dumps, to whatever program is selected: ask the owner first (`selected`). The unit doesn't confirm. @param at the program the owner
+   *  said yes to: if another one is selected by now, nothing is sent and its number is returned. Null: sent. */
+  async sendDumps(dumps: readonly Uint8Array[], told: (sent: number) => void = () => undefined, at: number | null = null): Promise<number | null> {
+    const why = "sending a dump", go = async () => {
+      const turn = this.turn;
       for (const [i, m] of dumps.entries()) {
+        if (this.cut) throw new PortBack();
+        if (turn !== this.turn) throw new Moved();
         this.send(m);
         await sleep(m.length / 3 + 300);
         told(i + 1);
       }
+      return null;
+    };
+    if (at === null) return this.only(why, go);
+    return this.transfer(why, async (x) => {
+      const now = (await ask(x, peek(AT.program, 1)))[0] as number;
+      return now === at ? go() : now;
     });
   }
   /** Put all programs and settings back, byte by byte (store.ts). Never as one message. */

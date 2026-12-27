@@ -9,6 +9,7 @@ import { keep, kept } from "jtx-panel-kit/core/store";
 import { Topics } from "jtx-panel-kit/core/topics";
 import { Asking } from "./asking.js";
 import { DemoUnit } from "./demo.js";
+import { Dumps } from "./device/files.js";
 import { drumAt, FIRST, knobAt, type Positions, sectionOf, SWITCHES } from "./device/face.js";
 import type { KeyId } from "./device/keypad.js";
 import { DIGITS, getControl, isLevel, type Kit, lampLit, type Lamp, nudged, programName, PROGRAMS, SEGMENT, type SwitchId, VOLUME, WAYS, words } from "./device/map.js";
@@ -43,6 +44,8 @@ export class Model {
   readonly log = new Log(this.words.describe);
   /** one for the page: what a unit held before a restore that broke off outlasts the connection */
   readonly restore = new Restore();
+  /** one for the page: what a unit's own SAVE sent outlasts the connection */
+  readonly dumps = new Dumps();
   readonly link: Link;
   readonly asking = new Asking(() => this.tell());
   /** what was done or turned last, in words */
@@ -64,9 +67,10 @@ export class Model {
     carryPorts();
     this.link = new Link({
       name: "dstatdsp-unit", log: this.log, remember: PORTS,
-      session: (port) => (this.made = new Unit(port, { words: this.words, restore: this.restore, demo: this.link.mode === "demo", say: (t) => this.say(t) })).session,
+      session: (port) => (this.made = new Unit(port, { words: this.words, restore: this.restore, dumps: this.dumps, demo: this.link.mode === "demo", say: (t) => this.say(t) })).session,
       begin: () => this.begin(this.made as Unit),
       end: () => this.made?.partWith(),
+      last: () => this.made?.last(),
     }, midi);
     this.link.on(() => this.tell());
   }
@@ -247,7 +251,7 @@ export class Model {
     if (u.hasKeys) return id === "audition" ? this.holdAudition() : this.tap(id);
     if (id === "808" || id === "909") return this.setKit(id === "808" ? 808 : 909);
     if (id === "-" || id === "+") return this.choose(u.program + (id === "+" ? 1 : -1));
-    if (!/^[0-9]$/.test(id)) return this.say("The page can press MODE only on a unit with firmware 1.4.");
+    if (!/^[0-9]$/.test(id)) return this.say("The page can press MODE only on a unit with firmware 1.4p1 or later. The Firmware tab shows how to put it in.");
     this.typed += id;
     if (this.typed.length < 2) return this.say(`Program ${this.typed}_`);
     const n = Number(this.typed);
@@ -271,7 +275,7 @@ export class Model {
   async writeSwitch() {
     if (this.wait()) return;
     const u = this.unit as Unit;
-    if (!u.hasKeys) return this.say("The page can move the Write switch only on a unit with firmware 1.4.");
+    if (!u.hasKeys) return this.say("The page can move the Write switch only on a unit with firmware 1.4p1 or later. The Firmware tab shows how to put it in.");
     const on = !u.keys.write;
     if (on && !(await this.asking.ask({ lines: ["Set Write to Enable?", "Until you set it back, saving from the MODE menu overwrites your stored programs."], yes: "Set to Enable", no: "Leave it" }))) return;
     if (this.unit !== u || this.wait()) return; // it went while the question stood

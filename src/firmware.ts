@@ -3,6 +3,7 @@
 import { sha256 } from "jtx-panel-kit/files/bytes";
 import { NoAnswer } from "jtx-panel-kit/core/session";
 import { build, RecipeError } from "jtx-panel-kit/install/recipe";
+import { PortBack } from "./device/ask.js";
 import type { Unit } from "./device/unit.js";
 import recipe from "./firmware/recipe.json";
 
@@ -59,7 +60,7 @@ export async function checkUnit(unit: Unit, told: (percent: number) => void = ()
     return (await sha256(chip)) === recipe.result ? { is: "pass", text: `Pass: firmware ${recipe.version} is on, and the whole chip matches.` }
       : no("What was read back differs from the tested image. Check once more; if it still differs, unplug, refit the old chip, and burn the new one again.");
   } catch (e) {
-    if (e instanceof NoAnswer && !unit.firmware) return no("The unit did not answer. Either it is still on its original firmware, or a cable or port is wrong.");
-    return no(`${e instanceof Error ? e.message : String(e)}. Nothing on the unit was changed.`);
+    if (e instanceof NoAnswer && !(e instanceof PortBack) && !unit.firmware) return no("The unit did not answer. Either it is still on its original firmware, or a cable or port is wrong.");
+    return no(`${(e instanceof Error ? e.message : String(e)).replace(/\.$/, "")}. Nothing on the unit was changed.`);
   }
 }

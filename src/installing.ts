@@ -119,7 +119,7 @@ export class Installing {
     this.checked = null;
     if (!u || !this.m.open) return this.result({ is: "fail", text: this.practice ? "Switch the pretend unit on first, one step back." : "Connect your unit first." });
     if (u.locked) return this.result({ is: "fail", text: `Wait: ${u.locked}.` });
-    this.storing.dumps?.stop();
+    this.storing.dumps.stop();
     this.reading = 0;
     this.m.tell();
     try {

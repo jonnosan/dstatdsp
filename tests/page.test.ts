@@ -150,7 +150,7 @@ describe("files", () => {
     const want = d.buffer.slice();
     m.choose(3); await pass(600);
     await through(s.loadSound(file("a.json", given[0]!.bytes)));
-    expect([given[0]!.name, s.soundSaid]).toEqual(["drumstation-program-09.json", "Sent."]);
+    expect([given[0]!.name, s.soundSaid]).toEqual(["demo-drumstation-program-09.json", "Sent."]);
     expect(d.buffer.filter((b, i) => b !== want[i]).length).toBeLessThan(3); // fields that are none of the page's
     m.stop();
   });

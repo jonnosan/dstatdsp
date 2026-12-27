@@ -1,6 +1,7 @@
 /** The Sound code tab: waves, the 606 kit, speech and files for the sound chip. Kept outside the view, so that a change of tab loses nothing. */
 import { saveFile } from "jtx-panel-kit/files/save";
 import { Refused } from "jtx-panel-kit/core/session";
+import { Moved } from "./device/ask.js";
 import { type ChipFile, CHIP_FILE_MOST, readChipFile } from "./device/files.js";
 import { type Shape, wave, WAVE_AT } from "./device/map.js";
 import { programFile, tableFile } from "./device/messages.js";
@@ -50,6 +51,7 @@ export class SoundCode {
       this.say(part, done);
       return true;
     } catch (e) {
+      if (e instanceof Moved) return this.say(part, e.message), true; // it was loaded, but not all of the knobs
       this.say(part, e instanceof Refused ? `Wait: ${e.why}.` : `${why(e)} Switch the unit off and on, then connect and try again.`);
       return false;
     }

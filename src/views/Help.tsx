@@ -22,7 +22,7 @@ export function Help({ m, go }: { m: Model; go(tab: string): void }) {
         <li>On a narrow screen the panel slides sideways in its own box.</li>
         <li>The keys Z X C V B N M and comma of your computer play drums.</li>
         <li>Audition plays the drum whose knob you turned last, here or on the unit.</li>
-        <li>With 1.4p2 the panel’s keys press the unit’s keys. Shift-click AUDITION to hold it down, then press 0 for the auto trigger; shift-click again to let go. The page also lets go when you leave the window.</li>
+        <li>With 1.4p2 the panel’s keys press the unit’s keys. Shift-click AUDITION to hold it down, then press 0 for the auto trigger; shift-click again to let go. The page also lets go when you leave the window, and before it loads or sends something long.</li>
         <li>The Write switch here can set Enable. It never overrides the unit’s own switch to Protect.</li>
       </ul>
       <h2>What differs from the original firmware</h2>

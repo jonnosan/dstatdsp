@@ -7,6 +7,10 @@ One Drum Station with OS 1.3, then firmware 1.4p2, in December 2026.
 The same table is on the page, under Help. It comes from `src/claims.ts`, and a test holds this one to it. A "yes" from the page before this one
 stands only where this page sends the same messages in the same order: tests compare the two (`tests/golden.test.ts`).
 
+This page also sends a few messages that the one before it did not. They were tried on pretend units only (`tests/faults.test.ts`): AUDITION is
+let go of before a long transfer; after a missed answer all keys are let go of before the next key is pressed; everything is let go of once more
+at the very end; and the program number is read once more after a sound is saved and before a one-program dump is sent.
+
 | Part | On a real unit | How |
 |---|---|---|
 | Connecting with this page: the ports, one tab at a time, a second tab taking over | no | New in this page. On pretend units only |

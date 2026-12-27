@@ -10,7 +10,7 @@ One tab uses the unit at a time. A second tab says so, and can take it over. The
 
 It is whole on the Play tab, and small on the others. On a narrow screen it slides sideways in its own box. It shows the unit's own knobs, display and lamps, and is re-read every second or two. Drag a knob, or Tab to it and use the arrow
 keys; click a switch or key, or press Enter on it. Shift-click AUDITION to hold it: it is let go when you
-click it again or leave the window. The Write switch here can turn Write on, but not off if the
+click it again, leave the window, or start something that takes the unit for a while. The Write switch here can turn Write on, but not off if the
 unit's own switch is on Enable.
 
 Level has no CC, so a sequencer can't move it. The page sets it through firmware 1.4.

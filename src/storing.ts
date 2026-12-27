@@ -3,7 +3,8 @@
 import { saveFile, keepFile } from "jtx-panel-kit/files/save";
 import { Refused } from "jtx-panel-kit/core/session";
 import { fromDemo } from "./demo.js";
-import { type Dumps, readDumpFile, readSoundFile, soundFile } from "./device/files.js";
+import { readDumpFile, readSoundFile, soundFile } from "./device/files.js";
+import { Moved } from "./device/ask.js";
 import { programName } from "./device/map.js";
 import { Broken } from "./device/store.js";
 import type { Unit } from "./device/unit.js";
@@ -21,13 +22,22 @@ export class Storing {
   /** under the sound, and under the dumps */
   soundSaid = "";
   dumpSaid = "";
-  /** what was listened to last */
-  dumps: Dumps | null = null;
   /** the dump came from the demo unit */
   demo = false;
   /** what arrived has been given to the browser as a file */
   kept = false;
-  constructor(private readonly m: Model) {}
+  constructor(private readonly m: Model) {
+    m.on(() => this.follow());
+  }
+  /** what was listened to last */
+  get dumps() { return this.m.dumps; }
+  /** Listening is to the unit that is there. The next one may be another, even a demo unit, and its dump must not be taken for this one's. */
+  private follow() {
+    if (!this.dumps.on || !this.heard || this.m.unit === this.heard) return;
+    this.dumps.stop();
+    this.dump("Listening has stopped, because the unit was disconnected. Connect it and press “Listen for a dump” again.");
+  }
+  private heard: Unit | null = null;
   private sound(t: string) { this.soundSaid = t; this.m.tell(); }
   private dump(t: string) { this.dumpSaid = t; this.m.tell(); }
   /** The unit, if something can be started on it now. */
@@ -44,9 +54,9 @@ export class Storing {
     if (!u) return;
     if (!u.is14) return say("Connect a unit on firmware 1.4, or the demo unit, first.");
     try {
-      const { program, buffer } = await u.readSound(), f = soundFile(program, buffer);
-      saveFile(f.name, f.text);
-      say(`Saved ${programName(program)} as it sounds now, as ${f.name}.`);
+      const { program, buffer } = await u.readSound(), f = soundFile(program, buffer), name = u.demo ? `demo-${f.name}` : f.name;
+      saveFile(name, f.text);
+      say(`Saved ${programName(program)} as it sounds now, as ${name}.`);
     } catch (e) { say(why(e)); }
   }
   async loadSound(file: File) {
@@ -58,7 +68,7 @@ export class Storing {
       const levels = await u.putSound(sound, (n, of) => { if (n % 10 === 0) say(`Sending: ${n} of ${of}`); });
       say(levels ? "Sent." : "Sent, but not the levels: they need firmware 1.4.");
     } catch (e) {
-      say(e instanceof Refused ? `Not sent. Wait: ${e.why}.` : "Stopped part way: the unit has some of the file’s settings. Connect and send it again.");
+      say(e instanceof Refused ? `Not sent. Wait: ${e.why}.` : e instanceof Moved ? `${e.message} Send the file again if you want it in the program that is chosen now.` : "Stopped part way: the unit has some of the file’s settings. Connect and send it again.");
     }
   }
 
@@ -66,28 +76,28 @@ export class Storing {
   listen() {
     const u = this.ready((t) => this.dump(t));
     if (!u) return;
-    this.dumps = u.dumps;
+    this.heard = u;
     this.demo = u.demo;
     this.kept = false;
     this.dumps.start();
     this.dump("");
   }
-  stopListening() { this.dumps?.stop(); this.dump(""); }
-  get listening() { return !!this.dumps?.on; }
-  get arrived() { return this.dumps?.got.length ?? 0; }
+  stopListening() { this.dumps.stop(); this.dump(""); }
+  get listening() { return this.dumps.on; }
+  get arrived() { return this.dumps.got.length; }
   /** What arrived last is all programs, whole. */
-  get all() { return this.dumps?.last === "all"; }
+  get all() { return this.dumps.last === "all"; }
   /** What has arrived, in words. */
   get words(): string {
     const d = this.dumps;
-    if (!d?.got.length) return this.listening ? "Listening. On the unit: MODE → SAVE." : "";
+    if (!d.got.length) return this.listening ? "Listening. On the unit: MODE → SAVE." : "";
     const n = d.got.length, last = d.last === "all" ? "all programs, complete" : d.last === "one" ? "one program, complete" : "NOT a complete dump: do not rely on it";
     return `Received ${n} message${n > 1 ? "s" : ""}, ${d.size} bytes: the last is ${last}.${this.kept ? "" : " Now press “Save what arrived”: until then it is only in this page."}`;
   }
   /** Straight from a click: the browser asks where to put it. A unit is asked again from here on: a dump was the reason not to. */
   async keep() {
     const d = this.dumps;
-    if (!d?.got.length) return;
+    if (!d.got.length) return;
     const name = this.demo ? `demo-${DUMP_NAME}` : DUMP_NAME, how = await keepFile(name, d.file());
     if (how === "no") return this.dump("Not saved.");
     if (how === "failed") return this.dump("It could not be written there. What is there may be empty or cut short. Save it again, in another place.");
@@ -103,20 +113,28 @@ export class Storing {
     const u = this.ready(say);
     if (!u) return;
     if (f.is === "all") return this.putAllBack(u, f.dump);
-    const at = await u.selected().catch(() => null);
-    const yes = await this.m.asking.ask({
-      lines: [`A one-program dump goes to the program selected on the unit NOW${at === null ? "" : ` (${String(at).padStart(2, "0")})`}: if that is one of 25–39, it is replaced.`, "That happens with the Write switch on Enable. With Protect, nothing stored changes."],
-      yes: "Send it", no: "Don't send",
-    });
-    if (!yes || this.m.unit !== u || !this.ready(say)) return;
+    let at = await u.selected().catch(() => null);
+    if (u.is14 && at === null) return say("Not sent: the unit did not answer, so the page can’t say which program would be replaced.");
     let sent = 0;
     try {
-      say("Sending…");
-      await u.sendDumps(f.dumps, (n) => (sent = n));
+      for (let again = false; ; again = true) {
+        const yes = await this.askOne(at, again);
+        if (!yes || this.m.unit !== u || !this.ready(say)) return again ? say("Nothing was sent.") : undefined;
+        say("Sending…");
+        const other = await u.sendDumps(f.dumps, (n) => (sent = n), at);
+        if (other === null) break;
+        at = other;
+      }
       say(`Sent ${sent} message${sent > 1 ? "s" : ""}. The unit does not confirm: check it there, then set Write back to Protect.`);
     } catch (e) {
-      say(e instanceof Refused ? `Not sent. Wait: ${e.why}.` : `Stopped after ${sent} of ${f.dumps.length}: ${why(e)} Switch the unit off and on, set Write to Protect, then connect and send again.`);
+      say(e instanceof Refused ? `Not sent. Wait: ${e.why}.` : e instanceof Moved ? `Stopped after ${sent} of ${f.dumps.length}: ${e.message} Set Write back to Protect.` : `Stopped after ${sent} of ${f.dumps.length}: ${why(e)} Switch the unit off and on, set Write to Protect, then connect and send again.`);
     }
+  }
+  private askOne(at: number | null, again: boolean) {
+    return this.m.asking.ask({
+      lines: [...(again ? ["Another program was chosen on the unit meanwhile. Nothing was sent yet."] : []), `A one-program dump goes to the program selected on the unit NOW${at === null ? "" : ` (${String(at).padStart(2, "0")})`}: if that is one of 25–39, it is replaced.`, "That happens with the Write switch on Enable. With Protect, nothing stored changes."],
+      yes: "Send it", no: "Don't send",
+    });
   }
   /** All programs, compared, written byte by byte and read back. What is stored now is saved to a file first. */
   private async putAllBack(u: Unit, dump: Uint8Array) {
