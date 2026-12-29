@@ -69,7 +69,7 @@ export function Code({ m, c }: { m: Model; c: SoundCode }) {
       <section class="card"><h2>Send a .syx file of sound data or a program <Tag of="file" /></h2>
         <div class="row"><FilePick id="code" accept=".syx" off={busy} take={(f) => void c.choose(f)}>Choose a file</FilePick><button id="codesend" class={c.file ? "main" : ""} disabled={busy || !c.file} onClick={() => void c.sendFile()}>Send it</button>{back("file", "stockfile")}</div>
         <Said id="codesaid">{c.said.file}</Said>
-        <p>To hear one, download the <a href="./dsp/sh101.syx" download>SH-101 style synth</a> and choose it here. To write your own program, see the <Out to={DSP}>guide and assembler</Out>.</p>
+        <p>To hear one, download the <a href="./dsp/sh101.syx" download="sh101.syx">SH-101 style synth</a> and choose it here. To write your own program, see the <Out to={DSP}>guide and assembler</Out>.</p>
         <p class="mute">Accepted: files that write the sound chip’s data memory, or load a program of your own the way the 606 kit does (program memory 1000 up, data 2000 up). A file from somewhere else can hang the unit until you switch it off and on. A .syx librarian can also send these files: leave at least 0.1 s between messages. It can’t check what arrived: if a program misbehaves after that, switch the unit off and on.</p>
       </section>
     </>

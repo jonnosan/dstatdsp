@@ -1,5 +1,5 @@
 /** The page's own rules above the driver: what the drawn panel is and does, the files, the firmware steps, and the claims. No port is opened. */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { claimRows } from "jtx-panel-kit/core/claims";
 import { crc32, sha256 } from "jtx-panel-kit/files/bytes";
@@ -265,4 +265,11 @@ it("the display is read out as it is drawn: numbers as numbers, the unit's menus
   const byte = (b: number) => (s: keyof typeof SEGMENT) => ((b >> SEGMENT[s]) & 1) === 1;
   expect(DIGITS.map((b) => shapeOf(byte(b))).join("")).toBe("0123456789");
   expect([shapeOf(byte(0x97), true), shapeOf(byte(0x3f), true), shapeOf(byte(1)), shapeOf(byte(0))]).toEqual(["S", "A", "-", " "]);
+});
+
+describe("links that give a file", () => {
+  // a bare `download` reaches the browser as the filename "true"
+  it("name the file", () => {
+    for (const f of readdirSync(new URL("../src/views", import.meta.url))) expect(read(`src/views/${f}`), f).not.toMatch(/<a\b[^>]*\sdownload(?!=)[\s/>]/);
+  });
 });
