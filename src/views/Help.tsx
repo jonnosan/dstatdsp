@@ -54,7 +54,7 @@ export function Help({ m, go }: { m: Model; go(tab: string): void }) {
       <ul>
         <li>Writing your own sound chip program: the <Out to={DSP}>guide and SH-101 demo</Out></li>
         <li><Out to={SOURCES.firmware}>The source code of the firmware</Out>, and <Out to={SOURCES.page}>of this page, with the install guide and manual</Out></li>
-        <li><Out to={SOURCES.notes}>Technical notes on the Drum Station</Out></li>
+        <li><Out to={SOURCES.notes}>Technical notes on the Drum Station, on the Jamtronix wiki</Out></li>
         <li>The maker’s manual is on Novation’s downloads site.</li>
       </ul>
       <h2>Credits</h2>

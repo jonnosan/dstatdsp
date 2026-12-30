@@ -6,7 +6,7 @@ import { firmwareName } from "../device/unit.js";
 import type { Model } from "../model.js";
 
 export const REPO = "jonnosan/dstatdsp", GH = `https://github.com/${REPO}`;
-export const SOURCES = { firmware: `${GH}/tree/main/patch`, page: GH, notes: "https://github.com/jonnosan/jtx-undocumented-midi-details/tree/main/drum-station" };
+export const SOURCES = { firmware: `${GH}/tree/main/patch`, page: GH, notes: "https://wiki.jamtronix.com/drum-station/" };
 export const DSP = `${GH}/tree/main/dsp`;
 export const pageNow = `Drum Station ${__BUILD__}`;
 export const firmwareNow = (m: Model) => {
